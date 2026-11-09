@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091113" />
+    <title>迷宫回收局</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <p class="eyebrow">THE MAZE RUN</p>
+            <h1>迷宫回收局</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div id="senseBadge" class="sense-badge" hidden><span class="sense-badge-dot"></span><span id="senseBadgeText">感官未知</span></div>
+          <div id="threatStatus" class="round-badge"><span class="threat-dot"></span><span id="threatText">怪物搜寻中</span><span class="threat-iq-divider" aria-hidden="true"></span><span id="threatIQ" class="threat-iq">IQ —</span></div>
+          <button id="newMazeButton" class="icon-button" type="button" aria-label="生成新迷宫" title="生成新迷宫">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 10a7.5 7.5 0 0 1 12.7-3L20 12M4 17v-5h5m10.2 2a7.5 7.5 0 0 1-12.7 3L4 12" /></svg>
+            <span>新迷宫</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="mission-bar" aria-label="本局进度">
+        <div class="mission-copy">
+          <span class="mission-kicker">任务目标</span>
+          <span class="mission-title">搜集蓝色遗物，避开红色怪物</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>已送达</span><strong id="progressText">0 / 0</strong></div>
+          <div class="progress-track"><span id="progressFill"></span></div>
+        </div>
+      </section>
+
+      <section class="maze-stage" aria-label="迷宫游戏区域">
+        <canvas id="mazeCanvas" tabindex="0" aria-label="随机生成的俯视角实验室迷宫。WASD 移动；按 1、2 或滚轮切换物品；Q 放下当前物品；左键投掷肉块、放置捕兽夹或瞄准传送器；传送瞄准时滚轮缩放、右键拖动；Escape 暂停或取消瞄准。"></canvas>
+        <div id="senseOverlay" class="sense-overlay" hidden>
+          <div class="sense-card round-intro-card">
+            <button id="skipRoundIntro" class="skip-round-intro" type="button" aria-label="跳过开局提示并开始游戏">跳过 <span aria-hidden="true">↗</span></button>
+            <p class="eyebrow">在本回合中</p>
+            <h2 id="senseResult" class="round-sense-result">“它”可以看到</h2>
+            <p id="iqDisplay" class="iq-display">怪物 IQ：50 · 中等</p>
+            <p id="senseIntro" class="sense-intro">5 秒后自动开始游戏</p>
+            <div id="roundCountdownTrack" class="round-countdown" role="progressbar" aria-label="开局倒计时" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5"><span id="roundCountdown"></span></div>
+          </div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="cheatCoordinates" class="cheat-coordinates" role="status" aria-live="off" hidden>
+          <span>普通怪物 <strong id="cheatMonsterPosition">—</strong></span>
+          <span>蠕虫头部 <strong id="cheatWormPosition">—</strong></span>
+        </div>
+        <div id="resultOverlay" class="result-overlay" hidden>
+          <div class="result-card">
+            <div class="result-seal" aria-hidden="true">✦</div>
+            <p id="resultEyebrow" class="eyebrow">MISSION COMPLETE</p>
+            <h2 id="resultTitle">全部回收</h2>
+            <p id="resultCopy" class="result-copy">所有蓝色遗物都已送达出口。</p>
+            <button id="playAgainButton" class="primary-button" type="button"><span id="playAgainLabel">再开一局</span><span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <div id="scareOverlay" class="scare-overlay" aria-hidden="true" hidden>
+          <svg class="scare-face" viewBox="0 0 420 420" role="presentation">
+            <defs>
+              <radialGradient id="scareFlesh" cx="43%" cy="35%" r="70%">
+                <stop offset="0" stop-color="#ff655f" />
+                <stop offset=".48" stop-color="#c5263b" />
+                <stop offset="1" stop-color="#541020" />
+              </radialGradient>
+              <filter id="scareGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="14" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <path class="scare-neck" d="M151 900 C161 720 160 500 160 300 C160 278 156 260 151 246 L269 246 C264 260 260 278 260 300 C260 500 259 720 269 900 Z" fill="url(#scareFlesh)" />
+            <g class="scare-head-wobble">
+              <path class="scare-head-shape" d="M209 28 C116 26 54 96 57 195 C59 284 115 347 206 352 C303 355 365 284 365 189 C365 95 302 29 209 28 Z" fill="url(#scareFlesh)" filter="url(#scareGlow)" />
+              <ellipse cx="145" cy="156" rx="24" ry="31" fill="#fff0c8" />
+              <ellipse cx="275" cy="156" rx="24" ry="31" fill="#fff0c8" />
+              <ellipse class="scare-pupil" cx="145" cy="156" rx="24" ry="31" fill="#32101c" />
+              <ellipse class="scare-pupil" cx="275" cy="156" rx="24" ry="31" fill="#32101c" />
+              <g class="scare-mouth">
+                <path d="M88 210 C135 226 152 251 210 252 C268 251 291 224 332 204 C323 284 282 319 210 322 C139 320 99 282 88 210 Z" fill="#26040e" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div id="wormScareOverlay" class="worm-scare-overlay" aria-hidden="true" hidden>
+          <svg class="worm-scare-creature" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" role="presentation">
+            <defs>
+              <linearGradient id="wormScareFlesh" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff6159" />
+                <stop offset=".45" stop-color="#b51c32" />
+                <stop offset="1" stop-color="#3d0818" />
+              </linearGradient>
+              <radialGradient id="wormScareMaw">
+                <stop offset="0" stop-color="#000" />
+                <stop offset=".68" stop-color="#080107" />
+                <stop offset="1" stop-color="#410918" />
+              </radialGradient>
+              <filter id="wormScareGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="18" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <path class="worm-scare-body" d="M510 940 C470 790 560 690 500 590 C440 500 525 430 500 390" fill="none" stroke="url(#wormScareFlesh)" stroke-width="150" stroke-linecap="round" />
+            <path class="worm-scare-spine" d="M510 920 C480 790 550 690 500 590 C460 500 520 440 500 390" fill="none" stroke="#f15b58" stroke-width="13" stroke-linecap="round" opacity=".55" />
+            <g class="worm-scare-head" filter="url(#wormScareGlow)">
+              <ellipse cx="500" cy="320" rx="230" ry="205" fill="url(#wormScareFlesh)" />
+              <ellipse class="worm-scare-maw" cx="500" cy="332" rx="199" ry="178" fill="url(#wormScareMaw)" />
+              <ellipse cx="500" cy="352" rx="130" ry="92" fill="#010104" opacity=".7" />
+            </g>
+          </svg>
+        </div>
+        <div class="stage-caption"><span class="caption-line"></span><span>混凝土钢板实验室 · 随机侧室</span></div>
+      </section>
+
+      <footer class="hud">
+        <section class="stamina-panel" aria-label="体力值">
+          <div class="hud-heading">
+            <span class="hud-icon stamina-icon" aria-hidden="true">ϟ</span>
+            <div><span class="hud-label">体力</span><span id="staminaState" class="hud-subtext">准备就绪</span></div>
+          </div>
+          <div class="stamina-track"><span id="staminaFill"></span></div>
+          <div class="stamina-meta"><span>按住 SHIFT 奔跑</span><span id="staminaText">100%</span></div>
+          <div id="soundPanel" class="sound-panel" hidden aria-label="声音强度，最高两格">
+            <div class="sound-heading"><span class="sound-note" aria-hidden="true">♪</span><span>声音</span><span id="soundLevelText" class="sound-level">安静</span></div>
+            <div class="sound-meter"><span id="soundBar1"></span><span id="soundBar2"></span></div>
+            <div class="sound-legend"><span>走路 1 格</span><span>奔跑 2 格</span></div>
+          </div>
+        </section>
+
+        <section class="inventory-panel" aria-label="物品栏，最多携带两个物品">
+          <div class="inventory-heading"><span>随身物品</span><span id="inventoryCount">0 / 2</span></div>
+          <div class="inventory-slots">
+            <div class="inventory-slot" id="slot0" aria-label="物品栏第一格，空">
+              <span class="slot-number">1</span><span class="item-icon" aria-hidden="true"></span>
+            </div>
+            <div class="inventory-slot" id="slot1" aria-label="物品栏第二格，空">
+              <span class="slot-number">2</span><span class="item-icon" aria-hidden="true"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="controls-panel" aria-label="操作说明">
+          <div class="key-cluster" aria-hidden="true"><kbd>W</kbd><div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div>
+          <div class="control-copy"><strong>移动探索</strong><span>支持斜向移动</span></div>
+          <div class="control-divider"></div>
+          <kbd class="shift-key">SHIFT</kbd>
+          <div class="control-copy sprint-copy"><strong>奔跑</strong><span>1.6× · 持续 4 秒 · Esc 暂停</span></div>
+        </section>
+      </footer>
+      <p class="mobile-hint">WASD 移动 · Shift 奔跑 · 1/2 或滚轮切换物品 · Q 放下 · 左键使用当前物品 · Esc 暂停</p>
+    </main>
+    <div id="wormEntryWarning" class="worm-entry-warning" role="status" aria-live="polite" hidden>
+      <span class="worm-warning-indicator" aria-hidden="true"></span>
+      <span id="wormEntryWarningText">蠕虫将在 2 秒后进入主迷宫</span>
+    </div>
+    <div id="pauseOverlay" class="pause-overlay" hidden>
+      <section class="pause-card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <header class="pause-header">
+          <div>
+            <p class="eyebrow">THE MAZE RUN</p>
+            <h2 id="pauseTitle">游戏已暂停</h2>
+            <p class="pause-subtitle">按 Esc 或点击按钮继续</p>
+          </div>
+          <button id="resumePauseButton" class="primary-button resume-button" type="button">继续游戏 <kbd>ESC</kbd></button>
+        </header>
+        <div class="pause-content">
+          <section class="pause-section" aria-labelledby="pauseControlsTitle">
+            <h3 id="pauseControlsTitle">按键控制</h3>
+            <div class="pause-controls-grid">
+              <p><span class="pause-key-set"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动，支持斜向移动</span></p>
+              <p><span class="pause-key-set"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>也可用方向键移动</span></p>
+              <p><span class="pause-key-set"><kbd>SHIFT</kbd></span><span>按住奔跑，速度为玩家步行的 1.6 倍；连续跑 4 秒耗尽体力</span></p>
+              <p><span class="pause-key-set"><kbd>1</kbd><kbd>2</kbd><kbd>滚轮</kbd></span><span>切换当前选中的物品</span></p>
+              <p><span class="pause-key-set"><kbd>Q</kbd></span><span>将当前选中的物品放在原地</span></p>
+              <p><span class="pause-key-set"><kbd>鼠标左键</kbd></span><span>投掷肉块、放置捕兽夹，或使用传送器</span></p>
+              <p><span class="pause-key-set"><kbd>传送瞄准</kbd></span><span>滚轮缩放；按住右键拖动画面；左键选择落点</span></p>
+              <p><span class="pause-key-set"><kbd>ESC</kbd></span><span>打开或关闭暂停菜单</span></p>
+              <p><span class="pause-key-set"><kbd>H</kbd></span><span>打开测试作弊菜单</span></p>
+            </div>
+            <p class="pause-note">松开 Shift 后，走路或原地停留都能在 6 秒内恢复全部体力。</p>
+          </section>
+
+          <section class="pause-section" aria-labelledby="pauseRulesTitle">
+            <h3 id="pauseRulesTitle">游戏玩法</h3>
+            <ul class="pause-rules">
+              <li>每局随机生成室内迷宫，主走廊宽 3 格；从地图边缘接出一条宽 4 格、长 20 格的隧道，通往一间 50×50 格的巨型房间。</li>
+              <li>普通怪物只会在普通走廊中随机生成；巨型房间内不会生成物品或普通怪物。</li>
+              <li>玩家周围 7 格内正常显示；视野外环境覆灰，普通怪物和蠕虫不会显示，但物品与出入口仍可见。打开传送器瞄准时会显示全图。</li>
+              <li>巨型房间里盘踞着一只宽 3 格、长 40 格的蠕虫。蠕虫会随机高速冲进主迷宫，进入前 2 秒会显示屏幕提示；进入主迷宫后会开始追逐，冲撞期间听到玩家发出声响也会转向追踪；玩家进入巨型房间也会直接引发追逐。蠕虫会在 30 格内无遮挡时确认玩家位置并追逐；失去视线后会记住玩家最后的位置和移动方向，搜索 5 秒，只有重新获得无遮挡视线才恢复追逐，否则返回巨型房间。只有蠕虫头部碰到玩家会触发失败动画；身体其他部分会挡住玩家，但不会触发失败。撞到普通怪物会将其撞散为 7 个身体部分并撞晕；只有蠕虫整条身体完全回到巨型房间并重新盘踞后，触手才会开始重组，约 2.6 秒后恢复行动。蠕虫回房提示也只会在整条身体都进入房间后出现。它会被实体墙和主迷宫侧室的柱子挡住，不能撞坏障碍。</li>
+              <li>找到随机出现的 8 至 10 个蓝色收集品；每次拾取都会发出声响，让怪物前往拾取地点查看。物品栏最多携带 2 件物品，走到出口会自动交付蓝色收集品。</li>
+              <li>每局会生成 3 至 4 个金属传送器、4 至 6 块肉和 3 至 5 个捕兽夹；选中传送器后左键打开全图瞄准，滚轮缩放、右键拖动画面，再点击可走地面传送并消耗一个；选中肉块后左键投掷；选中捕兽夹后左键放在脚下。按下Q键会原地放下当前物品。</li>
+              <li>普通怪物或蠕虫贴到捕兽夹时都会在原地被困住 3.5 秒，挣脱后捕兽夹失效；蠕虫被捕兽夹困住并挣脱后会返回巨型房间继续盘踞。完整绕主迷宫柱子一圈仍可让巨型蠕虫被缠住 1.1 秒。</li>
+              <li>肉块落地会发出声响和气味，怪物会奔跑追过去并进入持续 2.2 秒的进食动画；如果这打断了对玩家的追踪，吃完后会继续追查先前目标。被吃掉的肉块不会重新生成。</li>
+              <li>把所有收集品送到出口即可通关；被普通怪物或蠕虫头部碰到则本局失败。</li>
+            </ul>
+          </section>
+
+          <section class="pause-section" aria-labelledby="pauseIqTitle">
+            <h3 id="pauseIqTitle">怪物 IQ 规则</h3>
+            <p class="pause-table-note">速度倍率分别对应玩家的步行速度 / 奔跑速度；听觉、嗅觉和感知仅在怪物抽中对应感官时生效。</p>
+            <p class="pause-table-note">听到玩家后会持续追逐，直到玩家离开听觉范围；最多能穿透 2 面内部墙，最外圈边界墙不计入。</p>
+            <div class="iq-table-wrap" tabindex="0" aria-label="怪物 IQ 参数表，可横向滚动">
+              <table class="iq-table">
+                <thead>
+                  <tr><th scope="col">IQ</th><th scope="col">行走 / 奔跑</th><th scope="col">感官范围</th><th scope="col">定位与额外行为</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">10</th>
+                    <td>0.5× / 0.8×</td>
+                    <td>视觉 8 格<br>听觉 6 格 · 嗅觉 6 格<br>感知半径 7 格</td>
+                    <td>感知定位模糊，只会跟在玩家后方追；其他感官没有短期记忆，但听觉模式下会记住最后的声音位置 2.2 秒。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">30</th>
+                    <td>0.6× / 0.85×</td>
+                    <td>视觉 12 格<br>听觉 7 格 · 嗅觉 8 格<br>感知半径 8 格</td>
+                    <td>能判断玩家所在走廊，但有概率判断错误；其他感官没有短期记忆，但听觉模式下会记住最后的声音位置 2.2 秒。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">50</th>
+                    <td>0.7× / 0.85×</td>
+                    <td>视觉 20 格<br>听觉 9 格 · 嗅觉 9 格<br>感知半径 9 格</td>
+                    <td>会走最短路线，并拥有 3 秒短期记忆：玩家离开感官范围后仍会沿最后方向搜索。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">100</th>
+                    <td>0.7× / 0.85×</td>
+                    <td>无遮挡的长方形通道或空间内视觉不限距离<br>听觉 11 格 · 嗅觉 11 格<br>感知半径 9 格</td>
+                    <td>会用 8 秒短期记忆推测玩家最近的位置（有概率猜错），也会做假动作、偶尔短暂停顿假装卡顿；还会随机选择未收集品、地上的肉块或传送器，在附近巡逻 5 至 8 秒，没发现玩家就离开。追逐玩家时会取消这些动作，持续追赶。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <div id="cheatOverlay" class="cheat-overlay" hidden>
+      <section class="cheat-card" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+        <header class="cheat-header">
+          <div>
+            <p class="eyebrow">TEST CONTROLS · H</p>
+            <h2 id="cheatTitle">测试作弊菜单</h2>
+            <p class="cheat-subtitle">菜单打开时游戏暂停；再次按 H 或按 Esc 关闭。</p>
+          </div>
+          <button id="closeCheatMenu" class="cheat-close" type="button" aria-label="关闭作弊菜单">关闭 <kbd>H</kbd></button>
+        </header>
+        <div class="cheat-body">
+          <ol class="cheat-actions">
+            <li><button class="cheat-action" data-cheat="teleporter" type="button"><span class="cheat-number">01</span><span class="cheat-label">获得一个传送器</span></button></li>
+            <li><button class="cheat-action" data-cheat="meat" type="button"><span class="cheat-number">02</span><span class="cheat-label">获得一个肉块</span></button></li>
+            <li><button class="cheat-action" data-cheat="trap" type="button"><span class="cheat-number">03</span><span class="cheat-label">获得一个捕兽夹</span></button></li>
+            <li><button class="cheat-action" data-cheat="collectible" type="button"><span class="cheat-number">04</span><span class="cheat-label">获得一个收集品</span></button></li>
+            <li><button class="cheat-action" data-cheat="invulnerable" type="button"><span class="cheat-number">05</span><span class="cheat-label" id="cheatInvulnerableLabel">开启玩家无敌模式</span></button></li>
+            <li><button class="cheat-action" data-cheat="noclip" type="button"><span class="cheat-number">06</span><span class="cheat-label" id="cheatNoclipLabel">开启玩家穿墙模式</span></button></li>
+            <li><button class="cheat-action" data-cheat="speedUp" type="button"><span class="cheat-number">07</span><span class="cheat-label">玩家速度 × 1.25</span></button></li>
+            <li><button class="cheat-action" data-cheat="speedDown" type="button"><span class="cheat-number">08</span><span class="cheat-label">玩家速度 ÷ 1.25</span></button></li>
+            <li><button class="cheat-action" data-cheat="speedReset" type="button"><span class="cheat-number">09</span><span class="cheat-label">玩家速度恢复</span></button></li>
+            <li><button class="cheat-action" data-cheat="monster" type="button"><span class="cheat-number">10</span><span class="cheat-label" id="cheatMonsterLabel">删除普通怪物</span></button></li>
+            <li><button class="cheat-action" data-cheat="worm" type="button"><span class="cheat-number">11</span><span class="cheat-label" id="cheatWormLabel">删除蠕虫</span></button></li>
+            <li><button class="cheat-action" data-cheat="clearInventory" type="button"><span class="cheat-number">12</span><span class="cheat-label">清空物品栏</span></button></li>
+            <li><button class="cheat-action" data-cheat="stamina" type="button"><span class="cheat-number">13</span><span class="cheat-label" id="cheatStaminaLabel">启动无限体力</span></button></li>
+            <li><button class="cheat-action" data-cheat="coordinates" type="button"><span class="cheat-number">14</span><span class="cheat-label" id="cheatCoordinatesLabel">开启怪物与蠕虫位置显示</span></button></li>
+          </ol>
+          <p class="cheat-speed-readout">当前玩家速度倍率：<strong id="cheatSpeedValue">1.00×</strong></p>
+          <p id="cheatFeedback" class="cheat-feedback" role="status" aria-live="polite">选择一项操作；再次按 H 或 Esc 关闭菜单。</p>
+        </div>
+      </section>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>
