@@ -1,0 +1,9 @@
+Generated with the built-in image_gen tool; each sprite was requested with a transparent background.
+
+torso: Top-down orthographic sprite for horror maze game: one brown fleshy humanoid creature, head and only the upper half of its torso emerging out of a vent, no arms, no legs, no surrounding vent. Its face has no nose, mouth, brows or other facial features: covered in many small disquieting eyes only. Seamless realistic brown skin, transparent background. Sprite facing downwards, strict top-down camera looking straight down, centered, single coherent torso, no text, no gore.
+
+arm: Top-down orthographic sprite game asset: one long brown fleshy monster arm with shoulder and grasping hand, seamless realistic skin, slender fingers, separated single limb, no torso, no face, no vent, transparent background. Position shoulder toward top and hand reaching downward, straight overhead camera. No blood, no text.
+
+scare: Horror game jumpscare sprite, a brown-skinned monster head lunging toward camera, its face completely filled with many eyes, no mouth, no nose, no eyebrows, featureless otherwise. Terrifying and organic. Transparent background, one isolated head only, no frame, no HUD, no icons, no game interface, no text, no gore.
+
+bandage: Top-down orthographic game item sprite: one realistic white roll of medical gauze bandage, cylindrical roll seen from above at a slight angle only, natural proportions, visible layered gauze, short secured loose tail. Not a flat round coin. Isolated transparent background, no text or logo.

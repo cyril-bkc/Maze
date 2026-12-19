@@ -4,22 +4,135 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#091113" />
-    <title>迷宫回收局</title>
+    <title>迷宫</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main class="game-shell">
+    <div id="mainMenu" class="main-menu">
+      <div class="menu-grid" aria-hidden="true"></div>
+      <div class="menu-orbit" aria-hidden="true"><div class="menu-orbit-inner"></div><img src="./assets/collectible.png" alt=""></div>
+      <div class="menu-topline"><span><i></i> 回收行动 / RECOVERY DIVISION</span><span>档案编号 001—M</span></div>
+      <section id="menuHome" class="menu-home" aria-labelledby="menuTitle">
+        <div class="menu-index"><span>01</span><b></b> 未知区域 · 回收行动</div>
+        <p class="menu-kicker">THE MAZE <span> / </span> RECOVERY</p>
+        <h1 id="menuTitle">迷<span>宫</span><small>THE MAZE</small></h1>
+        <p class="menu-lead">在迷失中寻找出口。<br>在它找到你之前，完成回收。</p>
+        <nav class="menu-actions" aria-label="主菜单">
+          <button id="menuStart" class="menu-action menu-action-primary" type="button"><span class="menu-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 18.5 9 12 21.2 5.5 9 12 2.8Z"/><path d="M5.5 9h13M12 2.8 9.4 9 12 21.2 14.6 9 12 2.8Z"/></svg></span><span>开始回收<small>BEGIN RECOVERY</small></span><b aria-hidden="true">↗</b></button>
+          <button id="menuCredits" class="menu-action" type="button"><span class="menu-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19H3.5ZM16 5.4a3 3 0 0 1 0 5.2M16.5 13a4.5 4.5 0 0 1 4 4.5V19h-3"/></svg></span><span>啥子制作者和神人赞助商<small>CREDITS</small></span><b aria-hidden="true">↗</b></button>
+          <button id="menuControls" class="menu-action" type="button"><span class="menu-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></span><span>游戏操作<small>CONTROLS &amp; ITEMS</small></span><b aria-hidden="true">↗</b></button>
+        </nav>
+      </section>
+      <div class="menu-bottomline"><span>LABYRINTH / RESTRICTED AREA</span><span>保持警觉 · KEEP MOVING</span></div>
+    </div>
+    <div id="menuDialog" class="menu-dialog" hidden>
+      <section id="menuDevice" class="menu-panel menu-device-panel" role="dialog" aria-modal="true" aria-labelledby="deviceTitle" hidden>
+        <p class="menu-panel-tag"><span>●</span> 终端配置 / SELECT DEVICE</p>
+        <h2 id="deviceTitle">选择你的操作方式</h2>
+        <p class="device-intro">选择本次回收行动使用的设备。</p>
+        <div class="device-options">
+          <button id="chooseDesktop" class="device-option" type="button"><span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span><span><strong>电脑端</strong><small>键盘与鼠标操作</small></span><b aria-hidden="true">↗</b></button>
+          <button id="chooseMobile" class="device-option" type="button"><span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></svg></span><span><strong>手机端</strong><small>触屏摇杆与按钮操作</small></span><b aria-hidden="true">↗</b></button>
+        </div>
+        <div class="menu-panel-actions"><button id="deviceBack" class="menu-back" type="button">← 返回主菜单</button></div>
+      </section>
+      <section id="menuMobileCheckpoint" class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="mobileCheckpointTitle" hidden>
+        <p class="menu-panel-tag"><span>●</span> 手机端 / CHECKPOINT</p>
+        <h2 id="mobileCheckpointTitle">找到上次的存档点</h2>
+        <p id="mobileCheckpointSummary" class="device-intro"></p>
+        <div class="checkpoint-actions">
+          <button id="continueMobileCheckpoint" class="menu-confirm" type="button">继续存档 <span>↗</span></button>
+          <button id="restartMobileCheckpoint" class="menu-back" type="button">从第一层重新开始</button>
+        </div>
+        <p class="checkpoint-note">重新开始并进入迷宫后，会覆盖当前手机端存档。</p>
+        <div class="menu-panel-actions"><button id="mobileCheckpointBack" class="menu-back" type="button">← 返回设备选择</button></div>
+      </section>
+      <section id="menuStory" class="menu-panel menu-story" role="dialog" aria-modal="true" aria-labelledby="storyTitle" hidden>
+        <p class="menu-panel-tag"><span>●</span> 行动档案 / 01</p>
+        <h2 id="storyTitle">你醒在迷宫里。</h2>
+        <div class="menu-rule"></div>
+        <p class="story-copy">你不记得自己是谁，你只知道找到迷宫中散落的水晶并销毁它们就能逃出去...</p>
+        <p class="story-footnote">回收目标：水晶　 /　 威胁状态：未知</p>
+        <p id="checkpointOverwriteNotice" class="checkpoint-note" hidden>进入迷宫将覆盖之前的手机端存档。</p>
+        <div class="menu-panel-actions"><button id="storyBack" class="menu-back" type="button">← 返回</button><button id="storyBegin" class="menu-confirm" type="button">进入迷宫 <span>↗</span></button></div>
+      </section>
+      <section id="menuCreditPanel" class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" hidden>
+        <p class="menu-panel-tag"><span>●</span> 人员档案 / CREDITS</p>
+        <h2 id="creditsTitle">啥子制作者和神人赞助商</h2>
+        <div class="menu-rule"></div>
+        <div class="credits-content">
+          <p class="credits-label">本游戏由：</p>
+          <p class="credits-names">涂满奶油的滚木<br>特殊有迪克</p>
+          <p class="credits-label">赞助制作</p>
+          <div class="credits-divider"></div>
+          <p class="credits-label">请输入文本：</p>
+          <p class="credits-copy">由Dickpeek制作<br>感谢CatPPT的Codax大力帮助</p>
+          <blockquote>请记住，卡布奇诺爱喝赫尔尼诺；翻烤炖鸡爱好穿甲乐乐；武装直升机性别是克里克！</blockquote>
+        </div>
+        <div class="menu-panel-actions"><button id="creditsBack" class="menu-back" type="button">← 返回主菜单</button></div>
+      </section>
+      <section id="menuControlsPanel" class="menu-panel menu-controls-panel" role="dialog" aria-modal="true" aria-labelledby="controlsTitle" hidden>
+        <header class="menu-controls-header">
+          <div><p class="menu-panel-tag"><span>●</span> 行动指南 / FIELD MANUAL</p><h2 id="controlsTitle">游戏操作</h2><p>点击按键，再按下想使用的新键。</p></div>
+          <button id="controlsBack" class="menu-back" type="button">关闭 ×</button>
+        </header>
+        <div class="menu-manual-body">
+          <section><div class="manual-heading"><div><span>01 / KEY BINDINGS</span><h3>按键设置</h3></div><button id="resetKeys" class="reset-keys" type="button">恢复默认</button></div>
+            <p id="bindingMessage" class="binding-message" role="status" aria-live="polite">方向键始终可用于移动；Esc 用于暂停和返回。</p>
+            <div id="bindingsList" class="bindings-list"></div>
+            <p class="manual-note">按住吸气或呼气键用于胸部重伤时的手动呼吸。默认 Q 同时用于放下和吸气，两者按身体状态区分。鼠标左键使用物品；滚轮切换物品；传送界面用滚轮缩放、右键拖动。</p>
+          </section>
+          <section><div class="manual-heading"><div><span>02 / EQUIPMENT</span><h3>道具图鉴</h3></div></div>
+            <div class="manual-items">
+              <article><img src="./assets/collectible.png" alt=""><div><h4>水晶</h4><p>收集后带到粉碎机自动销毁；拾取声会引来怪物。</p></div></article>
+              <article><img src="./assets/keycard.png" alt=""><div><h4>门卡</h4><p>交付全部水晶后获得。选中门卡，靠近滑动门并左键点击刷卡机。</p></div></article>
+              <article><img src="./assets/teleporter.png" alt=""><div><h4>传送器</h4><p>左键打开全图，选择可通行位置传送；使用一次后消耗。</p></div></article>
+              <article><img src="./assets/meat.png" alt=""><div><h4>肉块</h4><p>左键投掷，用声响和气味吸引普通怪物前去进食。</p></div></article>
+              <article><img src="./assets/trap-open.png" alt=""><div><h4>捕兽夹</h4><p>左键放置在脚下，能暂时困住普通怪物或蠕虫。</p></div></article>
+              <article><img src="./assets/bandage-natural.png" alt=""><div><h4>绷带</h4><p>打开状态栏，将手中的绷带拖到受伤部位进行包扎。</p></div></article>
+              <article><img src="./assets/impact-drill.png" alt=""><div><h4>冲击钻</h4><p>左键点击相邻墙格打通道路；每台有 3 次使用机会。</p></div></article>
+            </div>
+          </section>
+          <section class="manual-wide">
+            <div class="manual-heading"><div><span>03 / VITAL SIGNS</span><h3>健康状态栏</h3></div></div>
+            <div class="manual-health-grid">
+              <article><h4>身体部位</h4><p>查看头部、胸部、腹部、双臂和双腿的独立血量。电脑将鼠标移到部位上，手机点击部位即可查看。</p><p>头部低于 20% 会缩小视野，归零后会失血死亡；胸部低于 10% 需要手动呼吸。腹部低于 15% 会持续恶化。</p></article>
+              <article><h4>受伤与治疗</h4><p>手臂低于 10% 无法抓握；腿部低于 60% 后移动变慢，双腿都低于 15% 时不能奔跑。</p><p>携带绷带时，电脑将绷带拖到受伤部位，手机先点击手中的绷带，再点击受伤部位。包扎 5 秒恢复 20%，期间不能奔跑。</p></article>
+              <article><h4>心理健康</h4><p>查看心理健康值。普通怪物持续追击超过 5 秒后开始下降，包扎期间受到追击时下降更快。</p></article>
+              <article><h4>手动呼吸</h4><p>胸部低于 10% 时需交替吸气和呼气；电脑按住对应按键，手机按住状态栏里的吸气、呼气按钮。长时间不呼吸会造成缺氧。</p></article>
+            </div>
+            <p class="manual-note">注意：状态栏打开时游戏不会暂停，怪物仍会行动。需要停下来请使用暂停功能。</p>
+          </section>
+          <section class="manual-wide">
+            <div class="manual-heading"><div><span>04 / TOUCH CONTROLS</span><h3>手机端操作</h3></div></div>
+            <p class="manual-note">左下角摇杆控制移动；按住上方的奔跑键加速。点底部物品格切换手中物品，点击场景使用；点「放下」丢弃物品。左上角齿轮暂停，右侧绿色小人打开健康状态栏。使用传送器时可拖动地图、点 ＋／－ 缩放，再点击落点传送。被抓住时连续点击「挣脱」。</p>
+          </section>
+        </div>
+      </section>
+    </div>
+    <main class="game-shell" hidden>
       <header class="topbar">
+        <button id="mobilePause" class="mobile-pause" type="button" aria-label="暂停游戏" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.4 2.1c.6.2 1.1.4 1.6.7l1.8-1 2.8 2.8-1 1.8c.3.5.5 1 .7 1.6l2.1.4v4l-2.1.4c-.2.6-.4 1.1-.7 1.6l1 1.8-2.8 2.8-1.8-1c-.5.3-1 .5-1.6.7L14 22h-4l-.4-2.1c-.6-.2-1.1-.4-1.6-.7l-1.8 1-2.8-2.8 1-1.8c-.3-.5-.5-1-.7-1.6L2 14v-4l2.1-.4c.2-.6.4-1.1.7-1.6l-1-1.8 2.8-2.8 1.8 1c.5-.3 1-.5 1.6-.7L10 2Z"/></svg></button>
         <div class="brand-lockup">
           <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
           <div>
             <p class="eyebrow">THE MAZE RUN</p>
-            <h1>迷宫回收局</h1>
+            <h1>迷宫</h1>
           </div>
         </div>
         <div class="topbar-actions">
-          <div id="senseBadge" class="sense-badge" hidden><span class="sense-badge-dot"></span><span id="senseBadgeText">感官未知</span></div>
+          <div id="senseBadge" class="sense-badge" hidden>
+            <svg class="ui-icon sense-symbol sense-sight" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <svg class="ui-icon sense-symbol sense-hearing" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3V7l-4 3H5ZM15 9a4 4 0 0 1 0 6M17.5 6a8 8 0 0 1 0 12"/></svg>
+            <svg class="ui-icon sense-symbol sense-smell" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4c0 2-1.5 2.5-1.5 4S9 10 9 11.5M14 3c0 2-1.5 2.5-1.5 4S14 9 14 10.5M5 16c0-1.8 1.4-3 3.2-3 .7 0 1.4.2 1.9.6A3.8 3.8 0 0 1 17 15a2.5 2.5 0 0 1 0 5H8.5A3.5 3.5 0 0 1 5 16Z"/></svg>
+            <svg class="ui-icon sense-symbol sense-perception" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+            <span id="senseBadgeText">感官未知</span>
+          </div>
           <div id="threatStatus" class="round-badge"><span class="threat-dot"></span><span id="threatText">怪物搜寻中</span><span class="threat-iq-divider" aria-hidden="true"></span><span id="threatIQ" class="threat-iq">IQ —</span></div>
+          <button id="fullscreenButton" class="icon-button" type="button" aria-label="进入全屏" title="进入全屏（F）" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+            <span id="fullscreenLabel">全屏</span>
+          </button>
           <button id="newMazeButton" class="icon-button" type="button" aria-label="生成新迷宫" title="生成新迷宫">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 10a7.5 7.5 0 0 1 12.7-3L20 12M4 17v-5h5m10.2 2a7.5 7.5 0 0 1-12.7 3L4 12" /></svg>
             <span>新迷宫</span>
@@ -28,9 +141,12 @@
       </header>
 
       <section class="mission-bar" aria-label="本局进度">
-        <div class="mission-copy">
-          <span class="mission-kicker">任务目标</span>
-          <span class="mission-title">搜集蓝色遗物，避开红色怪物</span>
+        <div class="mission-main">
+          <span class="mission-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 2.8 18.5 9 12 21.2 5.5 9 12 2.8Z"/><path d="M5.5 9h13M12 2.8 9.4 9 12 21.2 14.6 9 12 2.8Z"/></svg></span>
+          <div class="mission-copy">
+            <span class="mission-kicker" id="levelText">第 1 层</span>
+            <span class="mission-title">收集水晶，获得门卡，前往下一层</span>
+          </div>
         </div>
         <div class="progress-wrap">
           <div class="progress-label"><span>已送达</span><strong id="progressText">0 / 0</strong></div>
@@ -39,7 +155,21 @@
       </section>
 
       <section class="maze-stage" aria-label="迷宫游戏区域">
-        <canvas id="mazeCanvas" tabindex="0" aria-label="随机生成的俯视角实验室迷宫。WASD 移动；按 1、2 或滚轮切换物品；Q 放下当前物品；左键投掷肉块、放置捕兽夹或瞄准传送器；传送瞄准时滚轮缩放、右键拖动；Escape 暂停或取消瞄准。"></canvas>
+        <canvas id="mazeCanvas" tabindex="0" aria-label="随机生成的俯视角实验室迷宫。WASD 移动；按 E 查看状态；按 1、2 或滚轮切换物品；Q 放下物品；左键使用物品或用门卡开启滑动门；Escape 暂停或取消瞄准。"></canvas>
+        <div id="mobileControls" class="mobile-controls" hidden>
+          <div class="mobile-left-controls">
+            <button id="mobileSprint" class="mobile-sprint" type="button" aria-label="按住奔跑"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.5" r="1.8"/><path d="m11 9 3-2 2 3 3 1M11 9 8 8l-2 3M11 9l-1 4 3 2-1 5M10 13l-3 2-2 4"/></svg><span>奔跑</span></button>
+            <div id="mobileJoystick" class="mobile-joystick" role="application" aria-label="移动摇杆"><span class="joystick-cross" aria-hidden="true"></span><span id="joystickKnob" class="joystick-knob"></span></div>
+          </div>
+          <div class="mobile-right-controls">
+            <button id="mobileHealth" class="mobile-round mobile-health" type="button" aria-label="打开健康状态栏"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M8.5 9.3 12 8l3.5 1.3 2 4-1.7.8-1.4-2.6v3l1.1 5.3-2 .4-1.5-5-1.5 5-2-.4 1.1-5.3v-3l-1.4 2.6-1.7-.8z"/></svg></button>
+            <button id="mobileDrop" class="mobile-round mobile-drop" type="button" aria-label="放下选中物品"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3"/></svg><span>放下</span></button>
+            <button id="mobileStruggle" class="mobile-round mobile-struggle" type="button" hidden>挣脱</button>
+          </div>
+          <div id="mobileMapControls" class="mobile-map-controls" hidden>
+            <button id="mobileMapZoomIn" type="button" aria-label="放大地图"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button id="mobileMapZoomOut" type="button" aria-label="缩小地图"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="mobileMapCancel" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>取消</span></button>
+          </div>
+        </div>
         <div id="senseOverlay" class="sense-overlay" hidden>
           <div class="sense-card round-intro-card">
             <button id="skipRoundIntro" class="skip-round-intro" type="button" aria-label="跳过开局提示并开始游戏">跳过 <span aria-hidden="true">↗</span></button>
@@ -51,6 +181,11 @@
           </div>
         </div>
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="playerDialogue" class="player-dialogue" role="status" aria-live="polite" hidden><span>玩家</span><p id="playerDialogueText"></p></div>
+        <form id="dialogueForm" class="dialogue-form" hidden>
+          <label for="dialogueInput">玩家说：</label><input id="dialogueInput" type="text" maxlength="100" autocomplete="off" placeholder="输入台词，按 Enter 发送" />
+          <button type="submit">发送</button><button id="closeDialogueInput" type="button" aria-label="关闭台词输入">×</button>
+        </form>
         <div id="cheatCoordinates" class="cheat-coordinates" role="status" aria-live="off" hidden>
           <span>普通怪物 <strong id="cheatMonsterPosition">—</strong></span>
           <span>蠕虫头部 <strong id="cheatWormPosition">—</strong></span>
@@ -65,55 +200,27 @@
           </div>
         </div>
         <div id="scareOverlay" class="scare-overlay" aria-hidden="true" hidden>
-          <svg class="scare-face" viewBox="0 0 420 420" role="presentation">
-            <defs>
-              <radialGradient id="scareFlesh" cx="43%" cy="35%" r="70%">
-                <stop offset="0" stop-color="#ff655f" />
-                <stop offset=".48" stop-color="#c5263b" />
-                <stop offset="1" stop-color="#541020" />
-              </radialGradient>
-              <filter id="scareGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="14" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-            <path class="scare-neck" d="M151 900 C161 720 160 500 160 300 C160 278 156 260 151 246 L269 246 C264 260 260 278 260 300 C260 500 259 720 269 900 Z" fill="url(#scareFlesh)" />
-            <g class="scare-head-wobble">
-              <path class="scare-head-shape" d="M209 28 C116 26 54 96 57 195 C59 284 115 347 206 352 C303 355 365 284 365 189 C365 95 302 29 209 28 Z" fill="url(#scareFlesh)" filter="url(#scareGlow)" />
-              <ellipse cx="145" cy="156" rx="24" ry="31" fill="#fff0c8" />
-              <ellipse cx="275" cy="156" rx="24" ry="31" fill="#fff0c8" />
-              <ellipse class="scare-pupil" cx="145" cy="156" rx="24" ry="31" fill="#32101c" />
-              <ellipse class="scare-pupil" cx="275" cy="156" rx="24" ry="31" fill="#32101c" />
-              <g class="scare-mouth">
-                <path d="M88 210 C135 226 152 251 210 252 C268 251 291 224 332 204 C323 284 282 319 210 322 C139 320 99 282 88 210 Z" fill="#26040e" />
-              </g>
-            </g>
-          </svg>
+          <div class="scare-face" role="presentation">
+            <div class="scare-neck" aria-hidden="true"></div>
+            <div class="scare-head-approach">
+              <div class="scare-face-image scare-head-wobble" aria-hidden="true"></div>
+            </div>
+          </div>
         </div>
         <div id="wormScareOverlay" class="worm-scare-overlay" aria-hidden="true" hidden>
           <svg class="worm-scare-creature" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" role="presentation">
             <defs>
-              <linearGradient id="wormScareFlesh" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#ff6159" />
-                <stop offset=".45" stop-color="#b51c32" />
-                <stop offset="1" stop-color="#3d0818" />
-              </linearGradient>
-              <radialGradient id="wormScareMaw">
-                <stop offset="0" stop-color="#000" />
-                <stop offset=".68" stop-color="#080107" />
-                <stop offset="1" stop-color="#410918" />
-              </radialGradient>
               <filter id="wormScareGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="18" result="blur" />
+                <feGaussianBlur stdDeviation="12" result="blur" />
                 <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
               </filter>
             </defs>
-            <path class="worm-scare-body" d="M510 940 C470 790 560 690 500 590 C440 500 525 430 500 390" fill="none" stroke="url(#wormScareFlesh)" stroke-width="150" stroke-linecap="round" />
-            <path class="worm-scare-spine" d="M510 920 C480 790 550 690 500 590 C460 500 520 440 500 390" fill="none" stroke="#f15b58" stroke-width="13" stroke-linecap="round" opacity=".55" />
+            <path class="worm-scare-body-core" d="M510 950 C490 820 520 760 500 690 C480 620 530 570 500 515" fill="none" stroke="#350612" stroke-width="142" stroke-linecap="round" />
+            <image class="worm-scare-body-segment" href="./assets/worm/body.png" x="-125" y="-75" width="250" height="150" transform="translate(490 840) rotate(75)" />
+            <image class="worm-scare-body-segment" href="./assets/worm/body.png" x="-125" y="-75" width="250" height="150" transform="translate(520 660) rotate(100)" />
+            <image class="worm-scare-body-segment" href="./assets/worm/body.png" x="-125" y="-75" width="250" height="150" transform="translate(490 510) rotate(68)" />
             <g class="worm-scare-head" filter="url(#wormScareGlow)">
-              <ellipse cx="500" cy="320" rx="230" ry="205" fill="url(#wormScareFlesh)" />
-              <ellipse class="worm-scare-maw" cx="500" cy="332" rx="199" ry="178" fill="url(#wormScareMaw)" />
-              <ellipse cx="500" cy="352" rx="130" ry="92" fill="#010104" opacity=".7" />
+              <image href="./assets/worm/head.png" x="270" y="138" width="460" height="364" transform="rotate(-90 500 320)" />
             </g>
           </svg>
         </div>
@@ -123,40 +230,71 @@
       <footer class="hud">
         <section class="stamina-panel" aria-label="体力值">
           <div class="hud-heading">
-            <span class="hud-icon stamina-icon" aria-hidden="true">ϟ</span>
+            <span class="hud-icon stamina-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/></svg></span>
             <div><span class="hud-label">体力</span><span id="staminaState" class="hud-subtext">准备就绪</span></div>
           </div>
           <div class="stamina-track"><span id="staminaFill"></span></div>
-          <div class="stamina-meta"><span>按住 SHIFT 奔跑</span><span id="staminaText">100%</span></div>
+            <div class="stamina-meta"><span>按住 <span data-key-label="sprint">SHIFT</span> 奔跑</span><span id="staminaText">100%</span></div>
           <div id="soundPanel" class="sound-panel" hidden aria-label="声音强度，最高两格">
-            <div class="sound-heading"><span class="sound-note" aria-hidden="true">♪</span><span>声音</span><span id="soundLevelText" class="sound-level">安静</span></div>
+            <div class="sound-heading"><svg class="ui-icon sound-note" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7l-4 3H4ZM14.5 9a4 4 0 0 1 0 6M17 6a8 8 0 0 1 0 12"/></svg><span>声音</span><span id="soundLevelText" class="sound-level">安静</span></div>
             <div class="sound-meter"><span id="soundBar1"></span><span id="soundBar2"></span></div>
             <div class="sound-legend"><span>走路 1 格</span><span>奔跑 2 格</span></div>
           </div>
         </section>
 
         <section class="inventory-panel" aria-label="物品栏，最多携带两个物品">
-          <div class="inventory-heading"><span>随身物品</span><span id="inventoryCount">0 / 2</span></div>
+          <div class="inventory-heading"><span class="inventory-label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8ZM9 8V6a3 3 0 0 1 6 0v2M8 12h8"/></svg>随身物品 <small class="inventory-touch-hint">点击切换</small></span><span id="inventoryCount">0 / 2</span></div>
           <div class="inventory-slots">
             <div class="inventory-slot" id="slot0" aria-label="物品栏第一格，空">
-              <span class="slot-number">1</span><span class="item-icon" aria-hidden="true"></span>
+              <span class="slot-number" data-key-label="slot1">1</span><span class="item-icon" aria-hidden="true"></span>
             </div>
             <div class="inventory-slot" id="slot1" aria-label="物品栏第二格，空">
-              <span class="slot-number">2</span><span class="item-icon" aria-hidden="true"></span>
+              <span class="slot-number" data-key-label="slot2">2</span><span class="item-icon" aria-hidden="true"></span>
             </div>
           </div>
         </section>
 
         <section class="controls-panel" aria-label="操作说明">
-          <div class="key-cluster" aria-hidden="true"><kbd>W</kbd><div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div>
+          <div class="key-cluster" aria-hidden="true"><kbd data-key-label="up">W</kbd><div><kbd data-key-label="left">A</kbd><kbd data-key-label="down">S</kbd><kbd data-key-label="right">D</kbd></div></div>
           <div class="control-copy"><strong>移动探索</strong><span>支持斜向移动</span></div>
           <div class="control-divider"></div>
-          <kbd class="shift-key">SHIFT</kbd>
+          <kbd class="shift-key" data-key-label="sprint">SHIFT</kbd>
           <div class="control-copy sprint-copy"><strong>奔跑</strong><span>1.6× · 持续 4 秒 · Esc 暂停</span></div>
         </section>
       </footer>
-      <p class="mobile-hint">WASD 移动 · Shift 奔跑 · 1/2 或滚轮切换物品 · Q 放下 · 左键使用当前物品 · Esc 暂停</p>
+      <p class="mobile-hint">WASD 移动 · Shift 奔跑 · E 状态 · 1/2 或滚轮切换物品 · Q 放下 · 左键使用物品 · Esc 暂停</p>
     </main>
+    <div id="statusOverlay" class="status-overlay" hidden>
+      <section class="status-card" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
+        <header class="status-header"><div><p class="eyebrow">OPERATOR STATUS / 生命体征</p><h2 id="statusTitle">玩家状态</h2></div><button id="closeStatusButton" class="cheat-close status-close" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>关闭 <kbd>ESC</kbd></button></header>
+        <p class="status-live-note"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>状态栏打开时游戏仍在继续，请注意周围环境</p>
+        <div class="status-content">
+          <section class="body-panel" aria-label="身体状况">
+            <h3><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9.4a4.4 4.4 0 0 1 8.5-1.6 4.4 4.4 0 0 1 8.5 1.6C20.5 15 12 20 12 20Z"/><path d="M5 12h4l1.3-2.5L12 15l1.6-3H19"/></svg>身体状况</h3><p id="bodyHelp" class="status-subtitle">将鼠标移到部位上查看血量</p>
+            <div class="body-diagram" aria-label="身体部位">
+              <button class="body-part body-head" data-body="head" data-label="头部" aria-label="头部"></button>
+              <button class="body-part body-chest" data-body="chest" data-label="胸部" aria-label="胸部"></button>
+              <button class="body-part body-abdomen" data-body="abdomen" data-label="腹部" aria-label="腹部"></button>
+              <button class="body-part body-arm body-left-arm" data-body="leftArm" data-label="左臂" aria-label="左臂"></button>
+              <button class="body-part body-arm body-right-arm" data-body="rightArm" data-label="右臂" aria-label="右臂"></button>
+              <button class="body-part body-leg body-left-leg" data-body="leftLeg" data-label="左腿" aria-label="左腿"></button>
+              <button class="body-part body-leg body-right-leg" data-body="rightLeg" data-label="右腿" aria-label="右腿"></button>
+            </div>
+            <p id="bodyHealthReadout" class="body-readout" aria-live="polite">选择部位查看血量</p>
+            <section class="mental-health-panel" aria-label="心理健康">
+              <div class="mental-health-heading"><h4><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9.4a4.4 4.4 0 0 1 8.5-1.6 4.4 4.4 0 0 1 8.5 1.6C20.5 15 12 20 12 20Z"/></svg>心理健康</h4><strong id="mentalHealthValue">100%</strong></div>
+              <div id="mentalHealthTrack" class="mental-health-track" role="progressbar" aria-label="心理健康值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="心理健康值 100%"><span id="mentalHealthFill" class="mental-health-fill"></span></div>
+              <p>普通怪物持续追击超过 5 秒后开始下降</p>
+            </section>
+          </section>
+          <section class="status-items"><h3><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8ZM9 8V6a3 3 0 0 1 6 0v2M8 12h8"/></svg>随身物品</h3><p id="statusItemHelp" class="status-subtitle">将绷带从手中拖到受伤部位；打开状态栏时游戏仍在继续</p><div id="statusInventory" class="status-inventory"></div><section id="breathingPanel" class="breathing-panel" hidden><h3>手动呼吸</h3><p id="breathingPhase">按住 Q 吸气</p><div id="breathingTrack" class="breathing-track" role="progressbar" aria-label="呼吸进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="breathingFill"></span></div><p id="breathingAir">空气 100% · 按住 Q 吸气 3 秒 / 按住 R 呼气 2.6 秒</p><div class="mobile-breath-buttons"><button id="mobileInhale" type="button">按住吸气</button><button id="mobileExhale" type="button">按住呼气</button></div></section></section>
+        </div>
+      </section>
+    </div>
+    <div id="fatalOverlay" class="fatal-overlay" hidden aria-hidden="true"><div class="fatal-veins"></div></div>
+    <div id="actionProgress" class="action-progress" role="status" hidden></div>
+    <div id="ventStruggle" class="vent-struggle" hidden><p>连续按空格挣脱</p><div id="ventStruggleTrack" class="vent-struggle-track" role="progressbar" aria-label="挣脱进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="vent-struggle-midpoint"></span><span id="ventStruggleMarker" class="vent-struggle-marker"></span></div><div class="vent-struggle-labels"><span>被拖入</span><span>挣脱</span></div></div>
+    <div id="ventScareOverlay" class="vent-scare-overlay" hidden><div class="vent-scare-face"></div></div>
     <div id="wormEntryWarning" class="worm-entry-warning" role="status" aria-live="polite" hidden>
       <span class="worm-warning-indicator" aria-hidden="true"></span>
       <span id="wormEntryWarningText">蠕虫将在 2 秒后进入主迷宫</span>
@@ -169,37 +307,54 @@
             <h2 id="pauseTitle">游戏已暂停</h2>
             <p class="pause-subtitle">按 Esc 或点击按钮继续</p>
           </div>
-          <button id="resumePauseButton" class="primary-button resume-button" type="button">继续游戏 <kbd>ESC</kbd></button>
+          <div class="pause-header-actions"><button id="pauseManual" class="menu-back" type="button">操作与道具</button><button id="resumePauseButton" class="primary-button resume-button" type="button">继续游戏 <kbd>ESC</kbd></button></div>
         </header>
         <div class="pause-content">
-          <section class="pause-section" aria-labelledby="pauseControlsTitle">
+          <section class="pause-section desktop-pause-controls" aria-labelledby="pauseControlsTitle">
             <h3 id="pauseControlsTitle">按键控制</h3>
             <div class="pause-controls-grid">
-              <p><span class="pause-key-set"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动，支持斜向移动</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="up">W</kbd><kbd data-key-label="left">A</kbd><kbd data-key-label="down">S</kbd><kbd data-key-label="right">D</kbd></span><span>移动，支持斜向移动</span></p>
               <p><span class="pause-key-set"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>也可用方向键移动</span></p>
-              <p><span class="pause-key-set"><kbd>SHIFT</kbd></span><span>按住奔跑，速度为玩家步行的 1.6 倍；连续跑 4 秒耗尽体力</span></p>
-              <p><span class="pause-key-set"><kbd>1</kbd><kbd>2</kbd><kbd>滚轮</kbd></span><span>切换当前选中的物品</span></p>
-              <p><span class="pause-key-set"><kbd>Q</kbd></span><span>将当前选中的物品放在原地</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="sprint">SHIFT</kbd></span><span>按住奔跑，速度为玩家步行的 1.6 倍；连续跑 4 秒耗尽体力</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="slot1">1</kbd><kbd data-key-label="slot2">2</kbd><kbd>滚轮</kbd></span><span>切换当前选中的物品</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="drop">Q</kbd></span><span>将当前选中的物品放在原地</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="status">E</kbd></span><span>打开玩家状态栏</span></p>
               <p><span class="pause-key-set"><kbd>鼠标左键</kbd></span><span>投掷肉块、放置捕兽夹，或使用传送器</span></p>
               <p><span class="pause-key-set"><kbd>传送瞄准</kbd></span><span>滚轮缩放；按住右键拖动画面；左键选择落点</span></p>
               <p><span class="pause-key-set"><kbd>ESC</kbd></span><span>打开或关闭暂停菜单</span></p>
-              <p><span class="pause-key-set"><kbd>H</kbd></span><span>打开测试作弊菜单</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="fullscreen">F</kbd></span><span>进入或退出全屏</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="dialogue">H</kbd></span><span>输入玩家台词</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="struggle">SPACE</kbd></span><span>被通风口抓住时连续按下挣脱</span></p>
+              <p><span class="pause-key-set"><kbd data-key-label="inhale">Q</kbd><kbd data-key-label="exhale">R</kbd></span><span>胸部重伤时按住吸气或呼气</span></p>
+              <p><span class="pause-key-set"><kbd>SHIFT</kbd><kbd>H</kbd></span><span>打开测试作弊菜单</span></p>
             </div>
-            <p class="pause-note">松开 Shift 后，走路或原地停留都能在 6 秒内恢复全部体力。</p>
+            <p class="pause-note">松开奔跑键后，走路或原地停留都能在 6 秒内恢复全部体力。</p>
+          </section>
+          <section class="pause-section mobile-pause-controls" aria-labelledby="pauseTouchTitle">
+            <h3 id="pauseTouchTitle">手机操作</h3>
+            <p class="pause-note">拖动左下角摇杆移动，按住上方奔跑键加速；点击物品格切换，点击场景使用。右侧小人打开健康状态，放下按钮丢弃物品。</p>
+            <p class="pause-note">传送器：拖动地图、使用 ＋／－ 缩放，点击地面传送。被抓住时连续点击挣脱。</p>
           </section>
 
           <section class="pause-section" aria-labelledby="pauseRulesTitle">
             <h3 id="pauseRulesTitle">游戏玩法</h3>
             <ul class="pause-rules">
-              <li>每局随机生成室内迷宫，主走廊宽 3 格；从地图边缘接出一条宽 4 格、长 20 格的隧道，通往一间 50×50 格的巨型房间。</li>
-              <li>普通怪物只会在普通走廊中随机生成；巨型房间内不会生成物品或普通怪物。</li>
+              <li>每局随机生成室内迷宫，主走廊宽 3 格；从第三层开始，地图边缘的隧道通往巨型房间。</li>
+              <li>普通怪物只会在普通走廊中随机生成；第三层起出现的巨型房间内不会生成物品或普通怪物。无论 IQ 或感知能力如何，玩家进入普通怪物半径 3 格内都会被立即锁定，离开后恢复其原有的感知与追击逻辑。</li>
               <li>玩家周围 7 格内正常显示；视野外环境覆灰，普通怪物和蠕虫不会显示，但物品与出入口仍可见。打开传送器瞄准时会显示全图。</li>
-              <li>巨型房间里盘踞着一只宽 3 格、长 40 格的蠕虫。蠕虫会随机高速冲进主迷宫，进入前 2 秒会显示屏幕提示；进入主迷宫后会开始追逐，冲撞期间听到玩家发出声响也会转向追踪；玩家进入巨型房间也会直接引发追逐。蠕虫会在 30 格内无遮挡时确认玩家位置并追逐；失去视线后会记住玩家最后的位置和移动方向，搜索 5 秒，只有重新获得无遮挡视线才恢复追逐，否则返回巨型房间。只有蠕虫头部碰到玩家会触发失败动画；身体其他部分会挡住玩家，但不会触发失败。撞到普通怪物会将其撞散为 7 个身体部分并撞晕；只有蠕虫整条身体完全回到巨型房间并重新盘踞后，触手才会开始重组，约 2.6 秒后恢复行动。蠕虫回房提示也只会在整条身体都进入房间后出现。它会被实体墙和主迷宫侧室的柱子挡住，不能撞坏障碍。</li>
-              <li>找到随机出现的 8 至 10 个蓝色收集品；每次拾取都会发出声响，让怪物前往拾取地点查看。物品栏最多携带 2 件物品，走到出口会自动交付蓝色收集品。</li>
-              <li>每局会生成 3 至 4 个金属传送器、4 至 6 块肉和 3 至 5 个捕兽夹；选中传送器后左键打开全图瞄准，滚轮缩放、右键拖动画面，再点击可走地面传送并消耗一个；选中肉块后左键投掷；选中捕兽夹后左键放在脚下。按下Q键会原地放下当前物品。</li>
+              <li>第三层起，巨型房间里盘踞着一只蠕虫。它冲向主迷宫时会显示进入倒计时；倒计时期间，玩家移动不会被它定位。进入主迷宫后开始追逐。它失去视线后会搜索 5 秒，找不到玩家便返回巨型房间。只有头部碰到玩家会导致失败，身体则会挡住玩家。</li>
+              <li>头部低于 20% 时视野缩小，血量归零后将在 5 秒内因失血死亡。胸部低于 10% 时，需要按住吸气键 3 秒、呼气键 2.6 秒；状态栏打开时游戏仍在继续。长时间不呼吸会损伤胸部，胸部归零或 50 秒没有完成吸气会导致缺氧。</li>
+              <li>腹部低于 15% 后每 5 秒下降 1%；腹部归零后，每 6 秒头部与胸部各下降 1%，需要及时包扎。</li>
+              <li>第三层有 15 至 25 个通风口，其他层有 12 个；第二层开始，经过通风口正前方 5 格内的无遮挡走廊时有 50% 概率遭遇伏击。被抓住后，快速按挣脱键将进度推到最右侧；进度到达最左侧则被拖走。挣脱时抓握时间越长，受伤越重。</li>
+              <li>第三层刷新 11 至 20 个绷带，其他层刷新 5 至 8 个。打开状态栏，将绷带从手中拖到受伤部位，5 秒后恢复 20%；包扎期间无法奔跑，被普通怪物追击时心理健康下降速度翻倍。</li>
+              <li>手臂低于 10% 无法抓握；腿部低于 60% 时移动速度随血量下降，任一腿低于 10% 时奔跑速度再减半，两腿都低于 15% 无法奔跑，两腿都为零时行走减半。</li>
+              <li>第一层有 8 至 9 个水晶，此后每层增加 1 至 3 个，最多 9 个。拾取水晶会发出声响；带着水晶走到粉碎机旁会自动交付。全部交付后获得门卡，选中门卡并点击滑动门内侧的刷卡器，开门后直接走进相连的下一层，门会在身后关闭。</li>
+              <li>粉碎机运转和滑动门开启会吸引普通怪物前往声响位置。</li>
+              <li>第三层生成 8 至 10 个传送器、9 至 15 块肉和 9 至 15 个捕兽夹；其他层分别生成 3 至 4 个、4 至 6 块和 3 至 5 个。选中传送器后左键打开全图瞄准，滚轮缩放、右键拖动画面，再点击可走地面传送并消耗一个；选中肉块后左键投掷；选中捕兽夹后左键放在脚下。胸部未重伤时可用放下键丢下当前物品。</li>
+              <li>冲击钻可用左键钻开相邻墙格，每台有 3 次使用机会；滑动门、支柱及地图边界不可破坏。</li>
               <li>普通怪物或蠕虫贴到捕兽夹时都会在原地被困住 3.5 秒，挣脱后捕兽夹失效；蠕虫被捕兽夹困住并挣脱后会返回巨型房间继续盘踞。完整绕主迷宫柱子一圈仍可让巨型蠕虫被缠住 1.1 秒。</li>
               <li>肉块落地会发出声响和气味，怪物会奔跑追过去并进入持续 2.2 秒的进食动画；如果这打断了对玩家的追踪，吃完后会继续追查先前目标。被吃掉的肉块不会重新生成。</li>
-              <li>把所有收集品送到出口即可通关；被普通怪物或蠕虫头部碰到则本局失败。</li>
+              <li>进入下一层后滑动门关闭，传送器只能在当前楼层使用；蠕虫冲撞时会从当前层玩家视野外出现。被普通怪物或蠕虫头部碰到则本局失败。</li>
             </ul>
           </section>
 
@@ -235,7 +390,7 @@
                     <th scope="row">100</th>
                     <td>0.7× / 0.85×</td>
                     <td>无遮挡的长方形通道或空间内视觉不限距离<br>听觉 11 格 · 嗅觉 11 格<br>感知半径 9 格</td>
-                    <td>会用 8 秒短期记忆推测玩家最近的位置（有概率猜错），也会做假动作、偶尔短暂停顿假装卡顿；还会随机选择未收集品、地上的肉块或传送器，在附近巡逻 5 至 8 秒，没发现玩家就离开。追逐玩家时会取消这些动作，持续追赶。</td>
+                    <td>会用 8 秒短期记忆推测玩家最近的位置（有概率猜错），也会做假动作、偶尔短暂停顿假装卡顿；还会随机选择未收集品、地上的肉块或传送器，在附近巡逻 5 至 8 秒，没发现玩家就离开。巨型蠕虫进入 12 格范围时会主动远离。追逐玩家时会取消这些动作，持续追赶。</td>
                   </tr>
                 </tbody>
               </table>
@@ -248,11 +403,11 @@
       <section class="cheat-card" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
         <header class="cheat-header">
           <div>
-            <p class="eyebrow">TEST CONTROLS · H</p>
+            <p class="eyebrow">TEST CONTROLS · SHIFT + H</p>
             <h2 id="cheatTitle">测试作弊菜单</h2>
-            <p class="cheat-subtitle">菜单打开时游戏暂停；再次按 H 或按 Esc 关闭。</p>
+            <p class="cheat-subtitle">菜单打开时游戏暂停；再次按 Shift + H 或按 Esc 关闭。</p>
           </div>
-          <button id="closeCheatMenu" class="cheat-close" type="button" aria-label="关闭作弊菜单">关闭 <kbd>H</kbd></button>
+          <button id="closeCheatMenu" class="cheat-close" type="button" aria-label="关闭作弊菜单">关闭 <kbd>SHIFT + H</kbd></button>
         </header>
         <div class="cheat-body">
           <ol class="cheat-actions">
@@ -270,9 +425,33 @@
             <li><button class="cheat-action" data-cheat="clearInventory" type="button"><span class="cheat-number">12</span><span class="cheat-label">清空物品栏</span></button></li>
             <li><button class="cheat-action" data-cheat="stamina" type="button"><span class="cheat-number">13</span><span class="cheat-label" id="cheatStaminaLabel">启动无限体力</span></button></li>
             <li><button class="cheat-action" data-cheat="coordinates" type="button"><span class="cheat-number">14</span><span class="cheat-label" id="cheatCoordinatesLabel">开启怪物与蠕虫位置显示</span></button></li>
+            <li><button class="cheat-action" data-cheat="bandage" type="button"><span class="cheat-number">15</span><span class="cheat-label">获得一个绷带</span></button></li>
+            <li><button class="cheat-action" data-cheat="drill" type="button"><span class="cheat-number">16</span><span class="cheat-label">获得一台冲击钻</span></button></li>
           </ol>
+          <div class="cheat-level-jump">
+            <label for="cheatLevelTarget"><span class="cheat-number">17</span><span class="cheat-label">跳转到第</span><input id="cheatLevelTarget" type="number" min="1" max="99" step="1" value="1" aria-label="要跳转到的关卡"><span>层</span></label>
+            <button class="cheat-action" data-cheat="jumpLevel" type="button"><span class="cheat-label">重新生成并进入</span></button>
+            <p>跳转会重新开始所选关卡。</p>
+          </div>
+          <section class="cheat-health" aria-labelledby="cheatHealthTitle">
+            <div class="cheat-health-heading">
+              <div>
+                <h3 id="cheatHealthTitle">部位血量</h3>
+                <p>拖动滑块即时调整；归零可能触发对应的致命状态。</p>
+              </div>
+            </div>
+            <div class="cheat-health-grid">
+              <label class="cheat-health-control"><span>头部</span><input type="range" min="0" max="100" step="1" data-health-part="head" aria-label="头部血量"><output data-health-output="head">100%</output></label>
+              <label class="cheat-health-control"><span>胸部</span><input type="range" min="0" max="100" step="1" data-health-part="chest" aria-label="胸部血量"><output data-health-output="chest">100%</output></label>
+              <label class="cheat-health-control"><span>腹部</span><input type="range" min="0" max="100" step="1" data-health-part="abdomen" aria-label="腹部血量"><output data-health-output="abdomen">100%</output></label>
+              <label class="cheat-health-control"><span>左臂</span><input type="range" min="0" max="100" step="1" data-health-part="leftArm" aria-label="左臂血量"><output data-health-output="leftArm">100%</output></label>
+              <label class="cheat-health-control"><span>右臂</span><input type="range" min="0" max="100" step="1" data-health-part="rightArm" aria-label="右臂血量"><output data-health-output="rightArm">100%</output></label>
+              <label class="cheat-health-control"><span>左腿</span><input type="range" min="0" max="100" step="1" data-health-part="leftLeg" aria-label="左腿血量"><output data-health-output="leftLeg">100%</output></label>
+              <label class="cheat-health-control"><span>右腿</span><input type="range" min="0" max="100" step="1" data-health-part="rightLeg" aria-label="右腿血量"><output data-health-output="rightLeg">100%</output></label>
+            </div>
+          </section>
           <p class="cheat-speed-readout">当前玩家速度倍率：<strong id="cheatSpeedValue">1.00×</strong></p>
-          <p id="cheatFeedback" class="cheat-feedback" role="status" aria-live="polite">选择一项操作；再次按 H 或 Esc 关闭菜单。</p>
+          <p id="cheatFeedback" class="cheat-feedback" role="status" aria-live="polite">选择一项操作；再次按 Shift + H 或 Esc 关闭菜单。</p>
         </div>
       </section>
     </div>

@@ -1,0 +1,9 @@
+Generated with the built-in image_gen tool; each sprite used a transparent background.
+
+vent: Strict orthographic top-down game sprite, only horizontal top surface of a narrow rectangular wall-mounted ventilation grille in an industrial maze. Rectangular dark steel with horizontal slits, fine brushed metal, no visible vertical face or perspective, isolated transparent background, no text, centered.
+
+vent_monster: Transparent game sprite of one horrifying brown-skinned tunnel creature emerging halfway from a dark ventilation opening, head and two grasping arms visible, no legs, strict top-down camera view, realistic 2D industrial horror game. Hands reach outward, clearly readable silhouette, isolated, no text, no gore.
+
+bandage: One rolled white medical bandage secured with a small strip, clean woven gauze, strict orthographic top-down view for a 2D game inventory item, isolated transparent background, realistic texture, centered, no text, no logo.
+
+vent_scare: Horror game jumpscare close-up, terrifying brown-skinned creature's snarling face rushing toward viewer, mouth open and hands reaching, dark background with transparent surroundings, 2D game overlay, no blood, no text.
