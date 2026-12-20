@@ -7784,6 +7784,21 @@
     try { element.setPointerCapture(event.pointerId); } catch (_) {}
   }
 
+  function bindMobileTap(button, action) {
+    let lastTouchActionAt = -Infinity;
+    button.addEventListener("pointerdown", (event) => {
+      if (inputMode !== "mobile" || event.pointerType !== "touch") return;
+      event.preventDefault();
+      lastTouchActionAt = performance.now();
+      playButtonSound();
+      action(event);
+    });
+    button.addEventListener("click", (event) => {
+      if (inputMode === "mobile" && event.detail > 0 && performance.now() - lastTouchActionAt < 700) return;
+      action(event);
+    });
+  }
+
   const joystick = document.querySelector("#mobileJoystick");
   function updateJoystick(event) {
     const rect = joystick.getBoundingClientRect();
@@ -7829,20 +7844,20 @@
     mobileSprintButton.classList.remove("is-held");
   }
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) mobileSprintButton.addEventListener(type, releaseSprint);
-  document.querySelector("#mobilePause").addEventListener("click", togglePause);
-  document.querySelector("#mobileHealth").addEventListener("click", () => toggleStatus());
-  document.querySelector("#mobileDrop").addEventListener("click", () => {
+  bindMobileTap(document.querySelector("#mobilePause"), togglePause);
+  bindMobileTap(document.querySelector("#mobileHealth"), () => toggleStatus());
+  bindMobileTap(document.querySelector("#mobileDrop"), () => {
     if (!roundActive || gameOver || gamePaused || statusOpen || cheatMenuOpen || teleporterAimActive) return;
     if (handItem(selectedInventorySlot)?.type === "meat") throwMeat();
     else dropInventoryItem();
   });
-  document.querySelector("#mobileStruggle").addEventListener("click", () => {
+  bindMobileTap(document.querySelector("#mobileStruggle"), () => {
     if (!ventGrab || gamePaused || cheatMenuOpen || gameOver || !roundActive) return;
     ventGrab.progress = Math.min(1, ventGrab.progress + VENT_STRUGGLE_GAIN_PER_PRESS);
     updateVentStruggleUI();
     if (ventGrab.progress >= 1) resolveVentEscape();
   });
-  ui.slots.forEach((slot, index) => slot.addEventListener("click", () => {
+  ui.slots.forEach((slot, index) => bindMobileTap(slot, () => {
     if (inputMode === "mobile" && roundActive && !gameOver && !gamePaused && !statusOpen && !cheatMenuOpen && !teleporterAimActive) selectInventorySlot(index);
   }));
   for (const [id, key] of [["mobileInhale", "q"], ["mobileExhale", "r"]]) {
@@ -7862,9 +7877,9 @@
     };
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(type, release);
   }
-  document.querySelector("#mobileMapZoomIn").addEventListener("click", () => { if (teleporterAimActive) teleporterAimZoom = Math.min(8, teleporterAimZoom * 1.4); });
-  document.querySelector("#mobileMapZoomOut").addEventListener("click", () => { if (teleporterAimActive) teleporterAimZoom = Math.max(1, teleporterAimZoom / 1.4); });
-  document.querySelector("#mobileMapCancel").addEventListener("click", () => cancelTeleporterAim());
+  bindMobileTap(document.querySelector("#mobileMapZoomIn"), () => { if (teleporterAimActive) teleporterAimZoom = Math.min(8, teleporterAimZoom * 1.4); });
+  bindMobileTap(document.querySelector("#mobileMapZoomOut"), () => { if (teleporterAimActive) teleporterAimZoom = Math.max(1, teleporterAimZoom / 1.4); });
+  bindMobileTap(document.querySelector("#mobileMapCancel"), () => cancelTeleporterAim());
 
   const DEFAULT_BINDINGS = {
     up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD", sprint: "Shift",
