@@ -128,6 +128,10 @@ h1 { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: .02em; font-w
 .pause-section:last-child { margin-bottom: 0; }
 .pause-section h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 11px; color: #d5e3d8; font-size: 13px; }
 .pause-section h3::before { width: 3px; height: 14px; content: ""; background: #b6e5c5; border-radius: 3px; }
+.volume-control { display: grid; grid-template-columns: 88px minmax(100px, 1fr) 48px; align-items: center; gap: 12px; max-width: 520px; color: #a3b1a8; font-size: 11px; }
+.volume-control input { width: 100%; margin: 0; accent-color: #b6e5c5; cursor: pointer; touch-action: pan-y; }
+.volume-control input:focus-visible { outline: 2px solid #b6e5c5; outline-offset: 4px; }
+.volume-control output { color: #e4cf93; font: 600 11px/1 var(--mono); text-align: right; }
 .pause-controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
 .pause-controls-grid p { display: flex; align-items: center; gap: 10px; min-height: 30px; margin: 0; color: #a3b1a8; font-size: 10px; line-height: 1.6; }
 .pause-key-set { display: inline-flex; flex: 0 0 auto; gap: 3px; }

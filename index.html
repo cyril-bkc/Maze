@@ -310,6 +310,14 @@
           <div class="pause-header-actions"><button id="pauseManual" class="menu-back" type="button">操作与道具</button><button id="resumePauseButton" class="primary-button resume-button" type="button">继续游戏 <kbd>ESC</kbd></button></div>
         </header>
         <div class="pause-content">
+          <section class="pause-section" aria-labelledby="pauseAudioTitle">
+            <h3 id="pauseAudioTitle">音量</h3>
+            <div class="volume-control">
+              <label for="gameVolumeSlider">游戏音量</label>
+              <input id="gameVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="游戏音量">
+              <output id="gameVolumeValue" for="gameVolumeSlider">100%</output>
+            </div>
+          </section>
           <section class="pause-section desktop-pause-controls" aria-labelledby="pauseControlsTitle">
             <h3 id="pauseControlsTitle">按键控制</h3>
             <div class="pause-controls-grid">

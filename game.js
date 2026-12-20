@@ -274,6 +274,14 @@
   let roundStartTimeout;
   let roundStartInterval;
   let audioContext = null;
+  let masterAudioGain = null;
+  let audioVolume = 100;
+  try {
+    const savedVolume = Number(window.localStorage?.getItem("mazeAudioVolume"));
+    if (Number.isFinite(savedVolume) && window.localStorage?.getItem("mazeAudioVolume") !== null) {
+      audioVolume = Math.max(0, Math.min(100, Math.round(savedVolume)));
+    }
+  } catch (_) {}
   let playerFootstepTimer = 0;
   let monsterFootstepTimer = 0;
   let playerFootstepIndex = 0;
@@ -308,12 +316,33 @@
     return audioContext;
   }
 
+  function getMasterAudioOutput(context) {
+    if (!masterAudioGain) {
+      masterAudioGain = context.createGain();
+      masterAudioGain.gain.value = audioVolume / 100;
+      masterAudioGain.connect(context.destination);
+    }
+    return masterAudioGain;
+  }
+
+  function setAudioVolume(value) {
+    audioVolume = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+    const slider = document.querySelector("#gameVolumeSlider");
+    const output = document.querySelector("#gameVolumeValue");
+    if (slider) slider.value = String(audioVolume);
+    if (output) output.value = output.textContent = `${audioVolume}%`;
+    if (masterAudioGain && audioContext) {
+      masterAudioGain.gain.setTargetAtTime(audioVolume / 100, audioContext.currentTime, .025);
+    }
+    try { window.localStorage?.setItem("mazeAudioVolume", String(audioVolume)); } catch (_) {}
+  }
+
   function environmentOutput(context) {
     if (!injuryAudioFilter) {
       injuryAudioFilter = context.createBiquadFilter();
       injuryAudioFilter.type = "lowpass";
       injuryAudioFilter.frequency.value = 18000;
-      injuryAudioFilter.connect(context.destination);
+      injuryAudioFilter.connect(getMasterAudioOutput(context));
     }
     return injuryAudioFilter;
   }
@@ -342,7 +371,7 @@
     gain.gain.setValueAtTime(.0001, now);
     gain.gain.exponentialRampToValueAtTime(Math.min(.3, volume * 3), now + duration * (rising ? .65 : .15));
     gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    source.connect(filter); filter.connect(gain); gain.connect(context.destination);
+    source.connect(filter); filter.connect(gain); gain.connect(getMasterAudioOutput(context));
     source.start(now); source.stop(now + duration + .01);
   }
 
@@ -798,7 +827,7 @@
     limiter.attack.setValueAtTime(.003, now);
     limiter.release.setValueAtTime(.18, now);
     master.connect(limiter);
-    limiter.connect(context.destination);
+    limiter.connect(getMasterAudioOutput(context));
 
     const impactBuffer = context.createBuffer(1, Math.floor(context.sampleRate * .7), context.sampleRate);
     const samples = impactBuffer.getChannelData(0);
@@ -893,7 +922,7 @@
     limiter.release.setValueAtTime(.24, now);
     dry.connect(master);
     master.connect(limiter);
-    limiter.connect(context.destination);
+    limiter.connect(getMasterAudioOutput(context));
 
     const delay = context.createDelay(.6);
     const echoFilter = context.createBiquadFilter();
@@ -2920,7 +2949,7 @@
     gain.gain.exponentialRampToValueAtTime(.055, now + .12);
     gain.gain.exponentialRampToValueAtTime(.0001, now + .65);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(getMasterAudioOutput(context));
     lowAirTinnitus = { oscillator, gain };
     oscillator.onended = () => {
       oscillator.disconnect();
@@ -2941,7 +2970,7 @@
     gain.gain.setValueAtTime(.0001, context.currentTime);
     gain.gain.linearRampToValueAtTime(.07, context.currentTime + 1.5);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(getMasterAudioOutput(context));
     oscillator.start();
     tinnitusAudio = { oscillator, gain };
   }
@@ -8077,6 +8106,9 @@
     const button = event.target.closest?.("button");
     if (button && !button.disabled) playButtonSound();
   });
+  const gameVolumeSlider = document.querySelector("#gameVolumeSlider");
+  gameVolumeSlider.addEventListener("input", () => setAudioVolume(gameVolumeSlider.value));
+  setAudioVolume(audioVolume);
   document.querySelector("#newMazeButton").addEventListener("click", startRound);
   document.querySelector("#fullscreenButton").addEventListener("click", toggleFullscreen);
   document.addEventListener("fullscreenchange", updateFullscreenUI);
