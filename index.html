@@ -318,6 +318,19 @@
               <output id="gameVolumeValue" for="gameVolumeSlider">100%</output>
             </div>
           </section>
+          <section class="pause-section mobile-graphics-settings" aria-labelledby="graphicsQualityTitle">
+            <h3 id="graphicsQualityTitle">手机端画质</h3>
+            <div class="graphics-quality-control">
+              <label for="graphicsQualitySelect">画质模式</label>
+              <select id="graphicsQualitySelect">
+                <option value="auto">自动（推荐）</option>
+                <option value="high">高画质</option>
+                <option value="medium">中画质</option>
+                <option value="low">低画质</option>
+              </select>
+            </div>
+            <p id="graphicsQualityHint" class="pause-note" aria-live="polite"></p>
+          </section>
           <section class="pause-section desktop-pause-controls" aria-labelledby="pauseControlsTitle">
             <h3 id="pauseControlsTitle">按键控制</h3>
             <div class="pause-controls-grid">

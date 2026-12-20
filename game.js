@@ -85,9 +85,14 @@
 
   function getMobileTerrainTexture(texture) {
     if (inputMode !== "mobile" || !texture?.naturalWidth) return texture;
-    const cached = mobileTerrainTextureCache.get(texture);
+    const maxTextureSize = MOBILE_GRAPHICS_PRESETS[activeGraphicsLevel].textureSize;
+    let textureSizes = mobileTerrainTextureCache.get(texture);
+    if (!textureSizes) {
+      textureSizes = new Map();
+      mobileTerrainTextureCache.set(texture, textureSizes);
+    }
+    const cached = textureSizes.get(maxTextureSize);
     if (cached) return cached;
-    const maxTextureSize = 96;
     const scale = Math.min(1, maxTextureSize / Math.max(texture.naturalWidth, texture.naturalHeight));
     const bitmap = document.createElement("canvas");
     bitmap.width = Math.max(1, Math.round(texture.naturalWidth * scale));
@@ -96,7 +101,7 @@
     bitmapContext.imageSmoothingEnabled = true;
     bitmapContext.imageSmoothingQuality = "medium";
     bitmapContext.drawImage(texture, 0, 0, bitmap.width, bitmap.height);
-    mobileTerrainTextureCache.set(texture, bitmap);
+    textureSizes.set(maxTextureSize, bitmap);
     return bitmap;
   }
 
@@ -139,6 +144,8 @@
     skipRoundIntro: document.querySelector("#skipRoundIntro"),
     pauseOverlay: document.querySelector("#pauseOverlay"),
     resumePauseButton: document.querySelector("#resumePauseButton"),
+    graphicsQualitySelect: document.querySelector("#graphicsQualitySelect"),
+    graphicsQualityHint: document.querySelector("#graphicsQualityHint"),
     cheatOverlay: document.querySelector("#cheatOverlay"),
     closeCheatMenu: document.querySelector("#closeCheatMenu"),
     cheatCoordinates: document.querySelector("#cheatCoordinates"),
@@ -208,6 +215,32 @@
   const GIANT_WORM_FLEE_MAX_PATH = 14;
   const GIANT_WORM_FLEE_REPATH_SECONDS = 0.38;
   const MAX_HEARABLE_WALLS = 2;
+  const MOBILE_GRAPHICS_PRESETS = {
+    low: { label: "低画质", textureSize: 32, renderScale: 1 },
+    medium: { label: "中画质", textureSize: 64, renderScale: 1.5 },
+    high: { label: "高画质", textureSize: 96, renderScale: 2 },
+  };
+  const MOBILE_GRAPHICS_SETTING_KEY = "mazeMobileGraphics";
+  function detectInitialMobileGraphicsLevel() {
+    const memory = Number(navigator.deviceMemory) || 0;
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    if ((memory > 0 && memory <= 3) || (cores > 0 && cores <= 4)) return "low";
+    if (memory >= 8 && cores >= 8) return "high";
+    return "medium";
+  }
+  let mobileGraphicsSetting = "auto";
+  try {
+    const savedGraphicsSetting = window.localStorage?.getItem(MOBILE_GRAPHICS_SETTING_KEY);
+    if (savedGraphicsSetting === "auto" || MOBILE_GRAPHICS_PRESETS[savedGraphicsSetting]) {
+      mobileGraphicsSetting = savedGraphicsSetting;
+    }
+  } catch (_) {}
+  let activeGraphicsLevel = mobileGraphicsSetting === "auto" ? detectInitialMobileGraphicsLevel() : mobileGraphicsSetting;
+  let autoGraphicsElapsedMs = 0;
+  let autoGraphicsFrameCount = 0;
+  let autoGraphicsSlowWindows = 0;
+  let autoGraphicsFastWindows = 0;
+  let autoGraphicsCooldownMs = 0;
   const PLAYER_RADIUS = 0.22;
   const PLAYER_VISIBLE_RADIUS = 0.28;
   const MONSTER_HITBOX_LENGTH = 4;
@@ -5907,9 +5940,88 @@
     ui.wormEntryWarning.hidden = false;
   }
 
+  function updateGraphicsQualityHint() {
+    if (!ui.graphicsQualityHint || !ui.graphicsQualitySelect) return;
+    ui.graphicsQualitySelect.value = mobileGraphicsSetting;
+    const currentLabel = MOBILE_GRAPHICS_PRESETS[activeGraphicsLevel].label;
+    ui.graphicsQualityHint.textContent = mobileGraphicsSetting === "auto"
+      ? `自动模式 · 当前${currentLabel}；会根据设备性能和运行帧率调整。`
+      : `手动模式 · 当前${currentLabel}。`;
+  }
+
+  function setMobileGraphicsSetting(setting) {
+    if (setting !== "auto" && !MOBILE_GRAPHICS_PRESETS[setting]) return;
+    mobileGraphicsSetting = setting;
+    const nextLevel = setting === "auto" ? detectInitialMobileGraphicsLevel() : setting;
+    autoGraphicsElapsedMs = 0;
+    autoGraphicsFrameCount = 0;
+    autoGraphicsSlowWindows = 0;
+    autoGraphicsFastWindows = 0;
+    autoGraphicsCooldownMs = 0;
+    try { window.localStorage?.setItem(MOBILE_GRAPHICS_SETTING_KEY, setting); } catch (_) {}
+    if (nextLevel !== activeGraphicsLevel) {
+      activeGraphicsLevel = nextLevel;
+      resizeCanvas();
+    }
+    updateGraphicsQualityHint();
+  }
+
+  function monitorAutomaticGraphics(frameDeltaMs) {
+    if (inputMode !== "mobile" || mobileGraphicsSetting !== "auto" || !roundActive
+      || gamePaused || cheatMenuOpen || teleporterAimActive || document.hidden) return;
+    if (!Number.isFinite(frameDeltaMs) || frameDeltaMs <= 0 || frameDeltaMs > 1500) {
+      autoGraphicsElapsedMs = 0;
+      autoGraphicsFrameCount = 0;
+      return;
+    }
+    autoGraphicsElapsedMs += frameDeltaMs;
+    autoGraphicsFrameCount += 1;
+    if (autoGraphicsElapsedMs < 4000) return;
+
+    const sampleMs = autoGraphicsElapsedMs;
+    const averageFps = autoGraphicsFrameCount * 1000 / sampleMs;
+    autoGraphicsElapsedMs = 0;
+    autoGraphicsFrameCount = 0;
+    if (autoGraphicsCooldownMs > 0) {
+      autoGraphicsCooldownMs = Math.max(0, autoGraphicsCooldownMs - sampleMs);
+      autoGraphicsSlowWindows = 0;
+      autoGraphicsFastWindows = 0;
+      return;
+    }
+
+    if (averageFps < 30) {
+      autoGraphicsSlowWindows += 1;
+      autoGraphicsFastWindows = 0;
+    } else if (averageFps > 55) {
+      autoGraphicsFastWindows += 1;
+      autoGraphicsSlowWindows = 0;
+    } else {
+      autoGraphicsSlowWindows = 0;
+      autoGraphicsFastWindows = 0;
+    }
+
+    let nextLevel = activeGraphicsLevel;
+    if (autoGraphicsSlowWindows >= 2 && activeGraphicsLevel !== "low") {
+      nextLevel = activeGraphicsLevel === "high" ? "medium" : "low";
+    } else if (autoGraphicsFastWindows >= 3 && activeGraphicsLevel !== "high") {
+      nextLevel = activeGraphicsLevel === "low" ? "medium" : "high";
+    }
+    if (nextLevel === activeGraphicsLevel) return;
+
+    activeGraphicsLevel = nextLevel;
+    autoGraphicsSlowWindows = 0;
+    autoGraphicsFastWindows = 0;
+    autoGraphicsCooldownMs = 10000;
+    resizeCanvas();
+    updateGraphicsQualityHint();
+    if (!gamePaused) showToast(`手机画质已自动调整为${MOBILE_GRAPHICS_PRESETS[nextLevel].label}`, 1800);
+  }
+
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    const renderScale = inputMode === "mobile" ? MOBILE_GRAPHICS_PRESETS[activeGraphicsLevel].renderScale : 2;
+    const dpr = Math.min(devicePixelRatio, renderScale);
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     view.width = rect.width;
@@ -7605,12 +7717,14 @@
   }
 
   function frame(timestamp) {
-    const seconds = lastFrame ? Math.min((timestamp - lastFrame) / 1000, 0.05) : 0;
+    const frameDeltaMs = lastFrame ? timestamp - lastFrame : 0;
+    const seconds = Math.min(frameDeltaMs / 1000, 0.05);
     lastFrame = timestamp;
     if (gameOver) {
       requestAnimationFrame(frame);
       return;
     }
+    monitorAutomaticGraphics(frameDeltaMs);
     if (!gamePaused && !cheatMenuOpen && !teleporterAimActive) animationTime += seconds;
     update(seconds);
     if (gameOver) {
@@ -7647,6 +7761,15 @@
     document.querySelector("#statusItemHelp").textContent = mobile
       ? "点击手中的绷带，再点击受伤部位；状态栏打开时游戏仍在继续"
       : "将绷带从手中拖到受伤部位；打开状态栏时游戏仍在继续";
+    if (mobile && mobileGraphicsSetting === "auto") {
+      activeGraphicsLevel = detectInitialMobileGraphicsLevel();
+      autoGraphicsElapsedMs = 0;
+      autoGraphicsFrameCount = 0;
+      autoGraphicsSlowWindows = 0;
+      autoGraphicsFastWindows = 0;
+      autoGraphicsCooldownMs = 0;
+    }
+    updateGraphicsQualityHint();
     refreshBindingUI();
   }
 
@@ -8146,6 +8269,10 @@
     playTone(context, 660, context.currentTime, .08, .06, "sine", 880);
   });
   setAudioVolume(audioVolume);
+  ui.graphicsQualitySelect.addEventListener("change", () => {
+    setMobileGraphicsSetting(ui.graphicsQualitySelect.value);
+  });
+  updateGraphicsQualityHint();
   document.querySelector("#newMazeButton").addEventListener("click", startRound);
   document.querySelector("#fullscreenButton").addEventListener("click", toggleFullscreen);
   document.addEventListener("fullscreenchange", updateFullscreenUI);
@@ -8215,7 +8342,7 @@
   });
   ui.pauseOverlay.addEventListener("keydown", (event) => {
     if (event.key !== "Tab" || !gamePaused) return;
-    const focusable = [...ui.pauseOverlay.querySelectorAll("button:not([disabled]), [tabindex]:not([tabindex='-1'])")];
+    const focusable = [...ui.pauseOverlay.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex='-1'])")];
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
