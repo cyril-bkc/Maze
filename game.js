@@ -329,7 +329,10 @@
     audioVolume = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
     const slider = document.querySelector("#gameVolumeSlider");
     const output = document.querySelector("#gameVolumeValue");
-    if (slider) slider.value = String(audioVolume);
+    if (slider) {
+      slider.value = String(audioVolume);
+      slider.style.setProperty("--volume-fill", `${audioVolume}%`);
+    }
     if (output) output.value = output.textContent = `${audioVolume}%`;
     if (masterAudioGain && audioContext) {
       masterAudioGain.gain.setTargetAtTime(audioVolume / 100, audioContext.currentTime, .025);
@@ -8107,7 +8110,16 @@
     if (button && !button.disabled) playButtonSound();
   });
   const gameVolumeSlider = document.querySelector("#gameVolumeSlider");
-  gameVolumeSlider.addEventListener("input", () => setAudioVolume(gameVolumeSlider.value));
+  let lastVolumePreviewAt = 0;
+  gameVolumeSlider.addEventListener("input", () => {
+    setAudioVolume(gameVolumeSlider.value);
+    const now = performance.now();
+    if (now - lastVolumePreviewAt < 140) return;
+    const context = getAudioContext();
+    if (!context) return;
+    lastVolumePreviewAt = now;
+    playTone(context, 660, context.currentTime, .08, .06, "sine", 880);
+  });
   setAudioVolume(audioVolume);
   document.querySelector("#newMazeButton").addEventListener("click", startRound);
   document.querySelector("#fullscreenButton").addEventListener("click", toggleFullscreen);
