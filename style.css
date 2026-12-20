@@ -467,6 +467,7 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
   .scare-overlay::before { animation: none !important; }
   .scare-head-wobble { animation: none !important; background-position: 100% 100%; transform: none !important; }
+  .scare-overlay::after { animation: none !important; opacity: 0 !important; }
 }
 .vent-scare-overlay { position:fixed; inset:0; z-index:1150; pointer-events:none; overflow:hidden; background:radial-gradient(ellipse,rgba(45,10,4,.6),rgba(4,3,3,.94)); }
 .vent-scare-overlay[hidden] { display:none; }

@@ -173,8 +173,6 @@
   const resultTitle = document.querySelector("#resultTitle");
   const resultCopy = document.querySelector("#resultCopy");
   const playAgainLabel = document.querySelector("#playAgainLabel");
-  const scareImage = ui.scare.querySelector(".scare-face-image");
-  if (scareImage?.decode) scareImage.decode().catch(() => {});
 
   const LOGICAL_COLS = 21;
   const LOGICAL_ROWS = 15;
@@ -5619,7 +5617,7 @@
         ui.wormScare.hidden = true;
         document.querySelector("#ventScareOverlay").hidden = true;
         if (gameOver) ui.result.hidden = false;
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 150 : wormCaughtPlayer ? 2650 : 2250);
+      }, wormCaughtPlayer ? 2650 : 2250);
     }
   }
 
