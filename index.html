@@ -87,7 +87,7 @@
               <article><img src="./assets/collectible.png" alt=""><div><h4>水晶</h4><p>收集后带到粉碎机自动销毁；拾取声会引来怪物。</p></div></article>
               <article><img src="./assets/keycard.png" alt=""><div><h4>门卡</h4><p>交付全部水晶后获得。选中门卡，靠近滑动门并左键点击刷卡机。</p></div></article>
               <article><img src="./assets/teleporter.png" alt=""><div><h4>传送器</h4><p>左键打开全图，选择可通行位置传送；使用一次后消耗。</p></div></article>
-              <article><img src="./assets/meat.png" alt=""><div><h4>肉块</h4><p>左键投掷，用声响和气味吸引普通怪物前去进食。</p></div></article>
+              <article><img src="./assets/meat.png" alt=""><div><h4>肉块</h4><p>用声响和气味吸引普通怪物前去进食；手机端选中肉块后点击右侧「扔肉」按钮。</p></div></article>
               <article><img src="./assets/trap-open.png" alt=""><div><h4>捕兽夹</h4><p>左键放置在脚下，能暂时困住普通怪物或蠕虫。</p></div></article>
               <article><img src="./assets/bandage-natural.png" alt=""><div><h4>绷带</h4><p>打开状态栏，将手中的绷带拖到受伤部位进行包扎。</p></div></article>
               <article><img src="./assets/impact-drill.png" alt=""><div><h4>冲击钻</h4><p>左键点击相邻墙格打通道路；每台有 3 次使用机会。</p></div></article>
@@ -163,7 +163,7 @@
           <div class="mobile-right-controls">
             <button id="mobileSprint" class="mobile-sprint" type="button" aria-label="按住奔跑"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.5" r="1.8"/><path d="m11 9 3-2 2 3 3 1M11 9 8 8l-2 3M11 9l-1 4 3 2-1 5M10 13l-3 2-2 4"/></svg><span>奔跑</span></button>
             <button id="mobileHealth" class="mobile-round mobile-health" type="button" aria-label="打开健康状态栏"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M8.5 9.3 12 8l3.5 1.3 2 4-1.7.8-1.4-2.6v3l1.1 5.3-2 .4-1.5-5-1.5 5-2-.4 1.1-5.3v-3l-1.4 2.6-1.7-.8z"/></svg></button>
-            <button id="mobileDrop" class="mobile-round mobile-drop" type="button" aria-label="放下选中物品"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3"/></svg><span>放下</span></button>
+            <button id="mobileDrop" class="mobile-round mobile-drop" type="button" aria-label="放下选中物品"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="drop-action-icon" d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3"/><path class="throw-action-icon" d="M5 19 19 5M9 5h10v10M4 11l4 1"/></svg><span>放下</span></button>
             <button id="mobileStruggle" class="mobile-round mobile-struggle" type="button" hidden>挣脱</button>
           </div>
           <div id="mobileMapControls" class="mobile-map-controls" hidden>
@@ -353,7 +353,7 @@
           </section>
           <section class="pause-section mobile-pause-controls" aria-labelledby="pauseTouchTitle">
             <h3 id="pauseTouchTitle">手机操作</h3>
-            <p class="pause-note">拖动左下角摇杆移动，按住上方奔跑键加速；点击物品格切换，点击场景使用。右侧小人打开健康状态，放下按钮丢弃物品。</p>
+            <p class="pause-note">拖动左下角摇杆移动，按住右侧奔跑键加速；点击物品格切换。选中肉块后点右侧「扔肉」按钮即可边移动边投掷；其他物品仍由「放下」按钮丢弃。</p>
             <p class="pause-note">传送器：拖动地图、使用 ＋／－ 缩放，点击地面传送。被抓住时连续点击挣脱。</p>
           </section>
 

@@ -35,7 +35,7 @@
   const ITEM_NAMES = { collectible: "蓝色水晶", teleporter: "传送器", meat: "肉块", trap: "捕兽夹", keycard: "门卡", bandage: "绷带", drill: "冲击钻" };
   const ITEM_HINTS = {
     drill: "左键钻开相邻墙格",
-    meat: "鼠标左键投掷",
+    meat: "可投掷以吸引怪物前去进食",
     teleporter: "鼠标左键进入全地图瞄准",
     trap: "鼠标左键放在脚下",
     keycard: "靠近滑动门，左键点击旁边的刷卡机",
@@ -144,6 +144,7 @@
     skipRoundIntro: document.querySelector("#skipRoundIntro"),
     pauseOverlay: document.querySelector("#pauseOverlay"),
     resumePauseButton: document.querySelector("#resumePauseButton"),
+    mobileDropButton: document.querySelector("#mobileDrop"),
     graphicsQualitySelect: document.querySelector("#graphicsQualitySelect"),
     graphicsQualityHint: document.querySelector("#graphicsQualityHint"),
     cheatOverlay: document.querySelector("#cheatOverlay"),
@@ -5641,6 +5642,12 @@
         ? `${label}：${ITEM_HINTS[carried.type] || ""}${carried.type === "keycard" ? "" : `${ITEM_HINTS[carried.type] ? "，" : ""}${keyLabel("drop")} 放下`}`
         : `物品栏第 ${index + 1} 格 · 空`;
     });
+    const mobileSelectedItem = handItem(selectedInventorySlot);
+    const mobileThrowingMeat = inputMode === "mobile" && mobileSelectedItem?.type === "meat";
+    ui.mobileDropButton.classList.toggle("is-throwing", mobileThrowingMeat);
+    ui.mobileDropButton.setAttribute("aria-label", mobileThrowingMeat ? "投掷选中肉块" : "放下选中物品");
+    ui.mobileDropButton.title = mobileThrowingMeat ? "投掷肉块" : "放下选中物品";
+    ui.mobileDropButton.querySelector("span").textContent = mobileThrowingMeat ? "扔肉" : "放下";
     const percent = Math.round(stamina * 100);
     ui.staminaFill.style.width = `${percent}%`;
     ui.staminaText.textContent = `${percent}%`;
@@ -7825,7 +7832,9 @@
   document.querySelector("#mobilePause").addEventListener("click", togglePause);
   document.querySelector("#mobileHealth").addEventListener("click", () => toggleStatus());
   document.querySelector("#mobileDrop").addEventListener("click", () => {
-    if (roundActive && !gameOver && !gamePaused && !statusOpen && !cheatMenuOpen && !teleporterAimActive) dropInventoryItem();
+    if (!roundActive || gameOver || gamePaused || statusOpen || cheatMenuOpen || teleporterAimActive) return;
+    if (handItem(selectedInventorySlot)?.type === "meat") throwMeat();
+    else dropInventoryItem();
   });
   document.querySelector("#mobileStruggle").addEventListener("click", () => {
     if (!ventGrab || gamePaused || cheatMenuOpen || gameOver || !roundActive) return;

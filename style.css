@@ -617,6 +617,8 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
 .mobile-health svg { width: 30px; height: 30px; fill: #b8efc7; }
 .mobile-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; }
 .mobile-drop .ui-icon { width: 20px; height: 20px; }
+.mobile-drop .throw-action-icon, .mobile-drop.is-throwing .drop-action-icon { display: none; }
+.mobile-drop.is-throwing .throw-action-icon { display: block; }
 .mobile-drop span { font-size: 10px; }
 .mobile-struggle { color: #ffe9df; background: #933f35; border-color: #f6ad8b; font-size: 12px; font-weight: 700; }
 .mobile-map-controls { position: absolute; right: 16px; top: 14px; display: flex; gap: 6px; pointer-events: auto; }
