@@ -81,6 +81,24 @@
   let monsterCollisionCanvas = null;
   let monsterCollisionMaskMode = false;
   let monsterCollisionPixelsAvailable = true;
+  const mobileTerrainTextureCache = new WeakMap();
+
+  function getMobileTerrainTexture(texture) {
+    if (inputMode !== "mobile" || !texture?.naturalWidth) return texture;
+    const cached = mobileTerrainTextureCache.get(texture);
+    if (cached) return cached;
+    const maxTextureSize = 96;
+    const scale = Math.min(1, maxTextureSize / Math.max(texture.naturalWidth, texture.naturalHeight));
+    const bitmap = document.createElement("canvas");
+    bitmap.width = Math.max(1, Math.round(texture.naturalWidth * scale));
+    bitmap.height = Math.max(1, Math.round(texture.naturalHeight * scale));
+    const bitmapContext = bitmap.getContext("2d");
+    bitmapContext.imageSmoothingEnabled = true;
+    bitmapContext.imageSmoothingQuality = "medium";
+    bitmapContext.drawImage(texture, 0, 0, bitmap.width, bitmap.height);
+    mobileTerrainTextureCache.set(texture, bitmap);
+    return bitmap;
+  }
 
   function getTextureVariationIndex(x, y, salt, textureCount) {
     let hash = Math.imul(x + 31, 0x45d9f3b) ^ Math.imul(y + 17, 0x45d9f3b) ^ salt;
@@ -6129,9 +6147,14 @@
     ctx.fillStyle = "#808a8c";
     ctx.fillRect(0, 0, view.width, view.height);
 
-    const tile = teleporterAimActive
+    // Keep mobile terrain on backing-store pixel boundaries to stop subpixel texture shimmer.
+    const pixelSnapCamera = inputMode === "mobile" && !teleporterAimActive;
+    const requestedTile = teleporterAimActive
       ? Math.min(view.width / getWorldCols(), view.height / getWorldRows()) * 0.94 * teleporterAimZoom
       : Math.max(1, Math.min(view.width / 24, view.height / 16));
+    const tile = pixelSnapCamera
+      ? Math.max(1 / view.dpr, Math.round(requestedTile * view.dpr) / view.dpr)
+      : requestedTile;
     view.tile = tile;
     const centeredLeft = view.width / 2 - player.x * tile;
     const centeredTop = view.height / 2 - player.y * tile;
@@ -6139,12 +6162,14 @@
     const mapHeight = getWorldRows() * tile;
     const centeredAimLeft = (view.width - mapWidth) / 2;
     const centeredAimTop = (view.height - mapHeight) / 2;
-    const left = teleporterAimActive
+    const rawLeft = teleporterAimActive
       ? Math.max(Math.min(0, view.width - mapWidth), Math.min(Math.max(0, view.width - mapWidth), centeredAimLeft + teleporterAimPanX))
       : centeredLeft;
-    const top = teleporterAimActive
+    const rawTop = teleporterAimActive
       ? Math.max(Math.min(0, view.height - mapHeight), Math.min(Math.max(0, view.height - mapHeight), centeredAimTop + teleporterAimPanY))
       : centeredTop;
+    const left = pixelSnapCamera ? Math.round(rawLeft * view.dpr) / view.dpr : rawLeft;
+    const top = pixelSnapCamera ? Math.round(rawTop * view.dpr) / view.dpr : rawTop;
     view.left = left;
     view.top = top;
     ctx.save();
@@ -6183,7 +6208,7 @@
           const textureIndex = getWorldTextureIndex(x, y, 0x13579bdf, wallTextureSprites.length);
           const texture = wallTextureSprites[textureIndex];
           if (texture.complete && texture.naturalWidth > 0) {
-            ctx.drawImage(texture, px, py, tile, tile);
+            ctx.drawImage(getMobileTerrainTexture(texture), px, py, tile, tile);
           } else {
             ctx.fillStyle = "#c0c3c4";
             ctx.fillRect(px, py, tile, tile);
@@ -6201,7 +6226,7 @@
           const textureIndex = getWorldTextureIndex(x, y, 0x2468ace0, floorTextureSprites.length);
           const texture = floorTextureSprites[textureIndex];
           if (texture.complete && texture.naturalWidth > 0) {
-            ctx.drawImage(texture, px, py, tile, tile);
+            ctx.drawImage(getMobileTerrainTexture(texture), px, py, tile, tile);
           } else {
             ctx.fillStyle = "#707274";
             ctx.fillRect(px, py, tile, tile);
